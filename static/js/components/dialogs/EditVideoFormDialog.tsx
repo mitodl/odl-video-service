@@ -75,6 +75,8 @@ type DialogState = {
   thumbnailFile: File | null
   thumbnailPreviewUrl: string | null
   thumbnailError: string | null
+  // Natural size of the video's current (already uploaded) thumbnail, measured when it loads
+  existingThumbnailSize: { width: number; height: number } | null
   upgradingDescription: boolean
   upgradeError: string | null
 }
@@ -98,11 +100,12 @@ function sanitizeImgSrc(url: string | null): string {
 
 class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
   state: DialogState = {
-    thumbnailFile:        null,
-    thumbnailPreviewUrl:  null,
-    thumbnailError:       null,
-    upgradingDescription: false,
-    upgradeError:         null
+    thumbnailFile:         null,
+    thumbnailPreviewUrl:   null,
+    thumbnailError:        null,
+    existingThumbnailSize: null,
+    upgradingDescription:  false,
+    upgradeError:          null
   }
 
   /*
@@ -541,9 +544,18 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     dispatch(actions.toast.addMessage(...args))
   }
 
+  handleThumbnailLoad = (event: Object) => {
+    if (this.state.thumbnailPreviewUrl) return
+    const { naturalWidth, naturalHeight } = event.target
+    this.setState({
+      existingThumbnailSize: { width: naturalWidth, height: naturalHeight }
+    })
+  }
+
   renderThumbnail() {
     const { video } = this.props
-    const { thumbnailPreviewUrl, thumbnailError } = this.state
+    const { thumbnailPreviewUrl, thumbnailError, existingThumbnailSize } =
+      this.state
     const existingThumbnail =
       video && video.videothumbnail_set && video.videothumbnail_set.length > 0 ?
         video.videothumbnail_set[0] :
@@ -552,6 +564,16 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     const previewUrl =
       thumbnailPreviewUrl ||
       (existingThumbnail ? existingThumbnail.cloudfront_url : null)
+
+    const existingThumbnailNote =
+      !thumbnailPreviewUrl &&
+      existingThumbnailSize &&
+      getThumbnailDimensionError(
+        existingThumbnailSize.width,
+        existingThumbnailSize.height
+      ) ?
+        `This thumbnail is ${existingThumbnailSize.width}x${existingThumbnailSize.height}, not 16:9, so edX courses show it with black bars. Replace it with a 16:9 image to fill the frame.` :
+        null
 
     const buttonLabel = existingThumbnail ?
       "Replace thumbnail" :
@@ -565,6 +587,7 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
             <img
               src={sanitizeImgSrc(previewUrl)}
               alt="Video thumbnail"
+              onLoad={this.handleThumbnailLoad}
               style={{
                 width:        "120px",
                 height:       "68px",
@@ -587,12 +610,30 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
               {thumbnailError}
             </p>
           ) : (
-            <p
-              style={{ color: "#666", margin: "4px 0 0 0", fontSize: "0.8em" }}
-            >
-              JPEG or PNG, {THUMBNAIL_REQUIREMENTS}, max{" "}
-              {SETTINGS.thumbnail_upload_max_size / (1024 * 1024)} MB
-            </p>
+            <div>
+              {existingThumbnailNote && (
+                <p
+                  className="thumbnail-note"
+                  style={{
+                    color:    "#8a5300",
+                    margin:   "4px 0 0 0",
+                    fontSize: "0.85em"
+                  }}
+                >
+                  {existingThumbnailNote}
+                </p>
+              )}
+              <p
+                style={{
+                  color:    "#666",
+                  margin:   "4px 0 0 0",
+                  fontSize: "0.8em"
+                }}
+              >
+                JPEG or PNG, {THUMBNAIL_REQUIREMENTS}, max{" "}
+                {SETTINGS.thumbnail_upload_max_size / (1024 * 1024)} MB
+              </p>
+            </div>
           )}
         </div>
       </section>
