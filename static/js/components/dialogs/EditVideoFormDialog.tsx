@@ -13,6 +13,7 @@ import { actions } from "../../actions"
 import { getVideoWithKey } from "../../lib/collection"
 import { uploadThumbnail } from "../../lib/api"
 import {
+  getExistingThumbnailNote,
   getImageDimensions,
   getThumbnailDimensionError,
   THUMBNAIL_REQUIREMENTS
@@ -75,8 +76,9 @@ type DialogState = {
   thumbnailFile: File | null
   thumbnailPreviewUrl: string | null
   thumbnailError: string | null
-  // Natural size of the video's current (already uploaded) thumbnail, measured when it loads
-  existingThumbnailSize: { width: number; height: number } | null
+  // Natural size of the video's current (already uploaded) thumbnail, measured when it loads,
+  // with the src it was measured from so it is never applied to another video's thumbnail
+  existingThumbnailSize: { src: string; width: number; height: number } | null
   upgradingDescription: boolean
   upgradeError: string | null
 }
@@ -407,6 +409,8 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
             thumbnailPreviewUrl: null
           })
           input.value = ""
+          // A Save waiting on this check stops; a later Save saves the other fields
+          this.thumbnailCheck = null
           return null
         }
         this.setState({
@@ -425,9 +429,10 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
       URL.revokeObjectURL(thumbnailPreviewUrl)
     }
     this.setState({
-      thumbnailFile:       null,
-      thumbnailPreviewUrl: null,
-      thumbnailError:      null
+      thumbnailFile:         null,
+      thumbnailPreviewUrl:   null,
+      thumbnailError:        null,
+      existingThumbnailSize: null
     })
     this.closing = true
     this.pendingThumbnail = null
@@ -453,9 +458,14 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     if (this.state.upgradingDescription) {
       return
     }
-    const thumbnailFile = this.thumbnailCheck ?
-      await this.thumbnailCheck :
+    const pendingCheck = this.thumbnailCheck
+    const thumbnailFile = pendingCheck ?
+      await pendingCheck :
       this.state.thumbnailFile
+    if (pendingCheck && !thumbnailFile) {
+      // The image picked just before Save was rejected; keep the dialog open with its error
+      return
+    }
     const {
       dispatch,
       videoUi: { editVideoForm },
@@ -548,7 +558,11 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     if (this.state.thumbnailPreviewUrl) return
     const { naturalWidth, naturalHeight } = event.target
     this.setState({
-      existingThumbnailSize: { width: naturalWidth, height: naturalHeight }
+      existingThumbnailSize: {
+        src:    event.target.getAttribute("src"),
+        width:  naturalWidth,
+        height: naturalHeight
+      }
     })
   }
 
@@ -567,12 +581,14 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
 
     const existingThumbnailNote =
       !thumbnailPreviewUrl &&
+      existingThumbnail &&
       existingThumbnailSize &&
-      getThumbnailDimensionError(
-        existingThumbnailSize.width,
-        existingThumbnailSize.height
-      ) ?
-        `This thumbnail is ${existingThumbnailSize.width}x${existingThumbnailSize.height}, not 16:9, so edX courses show it with black bars. Replace it with a 16:9 image to fill the frame.` :
+      existingThumbnailSize.src ===
+        sanitizeImgSrc(existingThumbnail.cloudfront_url) ?
+        getExistingThumbnailNote(
+          existingThumbnailSize.width,
+          existingThumbnailSize.height
+        ) :
         null
 
     const buttonLabel = existingThumbnail ?
