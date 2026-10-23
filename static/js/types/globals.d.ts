@@ -22,6 +22,11 @@ declare global {
     // Sent by ui/views.py:83 and read by EditVideoFormDialog to cap the
     // thumbnail upload; absent from the old Flow declaration.
     thumbnail_upload_max_size: number
+    // edX video image limits, sent by default_js_settings in ui/views.py.
+    thumbnail_min_width: number
+    thumbnail_min_height: number
+    thumbnail_aspect_ratio: number
+    thumbnail_aspect_ratio_error_margin: number
     status_code?: number
     sentry_dsn: string
     release_version: string

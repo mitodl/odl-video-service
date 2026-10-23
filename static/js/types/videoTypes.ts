@@ -41,6 +41,7 @@ export type CollectionVideo = {
   description: string
   description_format: DescriptionFormat
   collection_key: string
+  collection_for_shorts: boolean
   videofile_set: Array<VideoFile>
   videothumbnail_set: Array<VideoThumbnail>
   videosubtitle_set: Array<VideoSubtitle>
