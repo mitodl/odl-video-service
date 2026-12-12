@@ -71,7 +71,7 @@
     "eslint-plugin-react": "^7.19.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "express": "^5.0.0",
-    "flow-bin": "0.342.0",
+    "flow-bin": "0.346.0",
     "glob": "^14.0.0",
     "isomorphic-fetch": "^3.0.0",
     "jquery": "^3.5.0",
