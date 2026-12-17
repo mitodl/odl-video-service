@@ -6,7 +6,6 @@ import type {
   CollectionsPagination
 } from "./collectionTypes"
 import type { Video, VideoUiState } from "./videoTypes"
-import type { VideoAnalyticsData } from "./videoAnalyticsTypes"
 import type { ToastState } from "./toastTypes"
 import type { User } from "./userTypes"
 import type { DialogVisibilityState } from "../lib/dialog"
@@ -44,7 +43,6 @@ export type RootState = {
   uploadVideo: RestState<unknown>
   videos: RestState<Map<string, Video>>
   videoSubtitles: RestState<Map<string, unknown>>
-  videoAnalytics: RestState<Map<string, VideoAnalyticsData>>
   syncCollectionEdX: RestState<unknown>
   potentialCollectionOwners: RestState<Array<User>>
 }

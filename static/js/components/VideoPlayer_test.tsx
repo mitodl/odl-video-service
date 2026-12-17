@@ -24,19 +24,6 @@ import type { Video } from "../types/videoTypes"
 
 global.URLSearchParams = URLSearchParams
 
-// The player events VideoPlayer wires to Google Analytics, in the same order
-// as the component's own `gaEvents` list. changeCameraView is deliberately
-// absent: it is not a player event, it is sent straight from clickCamera.
-const gaEvents = [
-  "play",
-  "pause",
-  "seeked",
-  "timeupdate",
-  "fullscreen off",
-  "fullscreen on",
-  "ended"
-]
-
 // VideoPlayer's Props declares `embed: boolean | null` as REQUIRED, but the
 // component reads it as optional everywhere (`embed ? ... : ...`,
 // `embedded || false`, `resizeYouTube(this.props.embed)`), and most of these
@@ -64,8 +51,6 @@ describe("VideoPlayer", () => {
     sandbox: SinonSandbox,
     cornerFunction: SinonStub,
     playerStub: ReturnType<typeof makePlayerStub>,
-    gaEventStub: SinonStub,
-    gaSetStub: SinonStub,
     store: ReturnType<typeof configureTestStore>,
     dispatchSpy: SinonSpy
 
@@ -469,28 +454,5 @@ describe("VideoPlayer", () => {
     sinon.assert.calledWith(resizeStub, true)
     // sanity: the useYouTube path really ran (checkYouTube's thumbnail check)
     assert.equal(images.length, 1)
-  })
-
-  it("renders overlayChildren", () => {
-    const overlayChildKeys = [...Array(3).keys()].map(i => `child-${i}`)
-    const overlayChildren = overlayChildKeys.map(key => {
-      return <div key={key} className="overlay-child" />
-    })
-    const { container } = renderPlayer({ overlayChildren })
-    // React keys are not observable from the DOM, so this asserts the count
-    // and the position -- the overlay renders inside the video container.
-    assert.equal(
-      container.querySelectorAll(".video-odl-medium > .overlay-child").length,
-      3
-    )
-  })
-
-  it("exposes setCurrentTime through videoPlayerRef", () => {
-    const currentTimeStub = sandbox.stub().returns(630.5)
-    playerStub.currentTime = currentTimeStub
-    let playerRef
-    renderPlayer({ videoPlayerRef: ref => (playerRef = ref) })
-    playerRef.setCurrentTime(99)
-    sinon.assert.calledWith(currentTimeStub, 99)
   })
 })

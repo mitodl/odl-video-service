@@ -41,7 +41,6 @@ type ComponentPlayer = VideoJsPlayer & {
     style: {
       [key: string]: string
     }
-    dispatchEvent: (event: Event) => void
   }
   tech_: {
     currentTime: () => number
@@ -57,9 +56,6 @@ type ComponentPlayer = VideoJsPlayer & {
   }
   src: (sources: Array<VideoSource>) => void
   on: (event: string, handler: () => void) => void
-  // The controller only ever reads the time; setCurrentTime also sets it.
-  currentTime: (time?: number) => number
-  duration: () => number
   dispose: () => void
   annotationComments: (options: {
     annotationsObjects: Array<unknown>
@@ -96,7 +92,6 @@ type ReadyPlayer = {
  */
 type VideoUiActions = {
   setVideoTime: ActionCreator
-  setVideoDuration: ActionCreator
 }
 
 type VideoJsConfig = {
@@ -133,19 +128,7 @@ type Props = {
   selectedCorner: string
   cornerFunc: (corner: string) => void
   embed: boolean | null
-  videoPlayerRef?: (player: VideoPlayer) => void
-  overlayChildren?: React.ReactNode
 }
-
-const gaEvents = [
-  "play",
-  "pause",
-  "seeked",
-  "timeupdate",
-  "fullscreen off",
-  "fullscreen on",
-  "ended"
-]
 
 const makeConfigForVideo = (
   video: Video,
@@ -199,7 +182,6 @@ const makeConfigForVideo = (
 export class VideoPlayer extends React.Component<Props> {
   player: ComponentPlayer
   controller: VideoPlayerController = new VideoPlayerController()
-  lastMinuteTracked: number | null
 
   updateSubtitles = () => this.controller.updateSubtitles(this.props.video)
 
@@ -249,38 +231,11 @@ export class VideoPlayer extends React.Component<Props> {
 
   updateVideoTime = () => {
     const { dispatch } = this.props
-    if (action === "timeupdate") {
-      // Track amount played in increments of 60 seconds
-      const currentTime = this.player.currentTime()
-      // parseInt coerced this number to a string on its own; String() makes
-      // the identical conversion explicit for the typechecker.
-      const nearestMinute = parseInt(
-        String((currentTime - (currentTime % 60)) / 60)
+    dispatch(
+      (actions.videoUi as VideoUiActions).setVideoTime(
+        Math.floor(this.player.currentTime())
       )
-      if (this.lastMinuteTracked !== nearestMinute) {
-        sendGAEvent(
-          "video",
-          "T".concat(nearestMinute.toString().padStart(4, "0")),
-          label,
-          1
-        )
-        this.lastMinuteTracked = nearestMinute
-      }
-      dispatch(
-        (actions.videoUi as VideoUiActions).setVideoTime(
-          Math.floor(currentTime)
-        )
-      )
-    } else {
-      sendGAEvent("video", action, label, this.player.currentTime())
-    }
-  }
-
-  createEventHandler = (action: string, label: string) => {
-    const sendEvent = this.sendEvent
-    this.player.on(action, function() {
-      sendEvent(action, label)
-    })
+    )
   }
 
   selectPlaylist = () => {
@@ -352,15 +307,8 @@ export class VideoPlayer extends React.Component<Props> {
           this.on("loadedmetadata", resizeYouTube)
           window.addEventListener("resize", resizeYouTube)
         }
-        this.on("loadedmetadata", function(this: ReadyPlayer) {
-          self.props.dispatch(
-            (actions.videoUi as VideoUiActions).setVideoDuration(
-              self.player.duration()
-            )
-          )
-          gaEvents.forEach((event: string) => {
-            createEventHandler(event, video.key)
-          })
+        this.on("loadedmetadata", function() {
+          self.player.on("timeupdate", self.updateVideoTime)
           if (!useYouTube) {
             this.currentTime(startTime)
           }
@@ -455,10 +403,6 @@ export class VideoPlayer extends React.Component<Props> {
         )}
       </div>
     )
-  }
-
-  setCurrentTime(time: number) {
-    this.player.currentTime(time)
   }
 }
 

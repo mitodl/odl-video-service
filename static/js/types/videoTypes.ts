@@ -113,8 +113,6 @@ export type VideoUiState = {
   corner: string
   errors?: VideoValidation
   videoTime: number
-  duration: number
-  analyticsOverlayIsVisible: boolean
   currentVideoKey: string | null
   currentSubtitlesKey: string | number | null
 }

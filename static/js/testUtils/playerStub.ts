@@ -13,7 +13,6 @@ import type { SinonSandbox, SinonStub } from "sinon"
  */
 type StubTrack = {
   src: string
-  addEventListener?: (...args: any[]) => void
 }
 
 export const makePlayerStub = (sandbox: SinonSandbox) => {
@@ -41,7 +40,7 @@ export const makePlayerStub = (sandbox: SinonSandbox) => {
       this.tracks.splice(this.tracks.indexOf(track), 1)
     },
     addRemoteTextTrack: function(track: StubTrack) {
-      this.tracks.push({ src: track.src, addEventListener: sandbox.stub() })
+      this.tracks.push({ src: track.src })
     }
   }
   // video.js returns the player from these for chaining. They are assigned

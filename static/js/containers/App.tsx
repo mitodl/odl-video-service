@@ -20,12 +20,6 @@ type Match = {
 
 type Props = {
   match: Match
-  // react-router's Route passes location alongside match, and withTracker --
-  // which wraps this component in Router.tsx -- reads location.pathname to
-  // report the page view. It was never declared.
-  location: {
-    pathname: string
-  }
 }
 
 class App extends React.Component<Props> {

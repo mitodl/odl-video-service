@@ -44,7 +44,6 @@ type Actions = {
   uploadVideo: RestActions
   videos: RestActions
   videoSubtitles: RestActions
-  videoAnalytics: RestActions
   syncCollectionEdX: RestActions
   potentialCollectionOwners: RestActions
 }

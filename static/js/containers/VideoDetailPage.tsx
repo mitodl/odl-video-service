@@ -82,14 +82,6 @@ type Props = {
 
 export class VideoDetailPage extends React.Component<Props> {
   /*
-   * Only the one member setVideoTime reaches for. Typing this as the
-   * VideoPlayer class would mean importing the unconnected named export
-   * alongside the connected default this file renders, and the tests hand the
-   * component a plain stub player rather than a real one.
-   */
-  videoPlayerRef: { setCurrentTime: (time: number) => void } | null
-
-  /*
    * Set by the hidden DropboxChooser trigger's ref and clicked by the Replace
    * button. Undeclared in the Flow original -- an untyped `this.foo = x` in a
    * render callback was silently allowed there.
@@ -365,66 +357,6 @@ export class VideoDetailPage extends React.Component<Props> {
         />
       </div>
     )
-  }
-
-  renderOverlayChildren() {
-    return [this.renderAnalyticsOverlay()]
-  }
-
-  renderAnalyticsOverlay() {
-    const { video } = this.props
-    const { analyticsOverlayIsVisible, videoTime, duration } =
-      this.props.videoUi
-    if (!analyticsOverlayIsVisible) {
-      return null
-    }
-    const overlayPadding = "10px"
-    return (
-      <div
-        key="analytics-overlay"
-        className="analytics-overlay-container"
-        style={{
-          position:        "absolute",
-          bottom:          "2.5em",
-          left:            "8%",
-          right:           "8%",
-          height:          "45%",
-          minHeight:       "250px",
-          opacity:         ".9",
-          backgroundColor: "hsla(0, 0%, 90%, 1)",
-          borderRadius:    "5px"
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top:      overlayPadding,
-            left:     overlayPadding,
-            right:    overlayPadding,
-            bottom:   overlayPadding
-          }}
-        >
-          <ConnectedVideoAnalyticsOverlay
-            id="video-analytics-overlay"
-            video={video}
-            currentTime={videoTime || 0}
-            duration={duration || 0}
-            setVideoTime={(...args: [number]) => {
-              this.setVideoTime(...args)
-            }}
-            style={{ width: "100%", height: "100%" }}
-            showCloseButton={true}
-            onClose={this.toggleAnalyticsOverlay}
-          />
-        </div>
-      </div>
-    )
-  }
-
-  setVideoTime(time: number) {
-    if (this.videoPlayerRef) {
-      this.videoPlayerRef.setCurrentTime(time)
-    }
   }
 }
 

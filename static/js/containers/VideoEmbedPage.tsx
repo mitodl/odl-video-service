@@ -7,7 +7,6 @@ import { actions } from "../actions"
 import VideoPlayer from "../components/VideoPlayer"
 import type { Video, VideoUiState } from "../types/videoTypes"
 import type { RootState } from "../types/rootState"
-import { initGA, sendGAPageView } from "../util/google_analytics"
 import { videoIsProcessing, videoHasError } from "../lib/video"
 
 type Props = {
@@ -17,11 +16,6 @@ type Props = {
 }
 
 export class VideoEmbedPage extends React.Component<Props> {
-  componentDidMount() {
-    initGA()
-    sendGAPageView(window.location.pathname)
-  }
-
   updateCorner = (corner: string) => {
     const { dispatch } = this.props
     dispatch(actions.videoUi.updateVideoJsSync(corner))

@@ -22,8 +22,6 @@ export const constants = {
   SET_VIDEO_FORM_ERRORS:        qualifiedName("SET_VIDEO_FORM_ERRORS"),
   CLEAR_VIDEO_FORM:             qualifiedName("CLEAR_VIDEO_FORM"),
   SET_VIDEO_TIME:               qualifiedName("SET_VIDEO_TIME"),
-  SET_VIDEO_DURATION:           qualifiedName("SET_VIDEO_DURATION"),
-  TOGGLE_ANALYTICS_OVERLAY:     qualifiedName("TOGGLE_ANALYTICS_OVERLAY"),
   SET_SHARE_VIDEO_TIME_ENABLED: qualifiedName("SET_SHARE_VIDEO_TIME_ENABLED"),
   SET_CURRENT_VIDEO_KEY:        qualifiedName("SET_CURRENT_VIDEO_KEY"),
   SET_CURRENT_SUBTITLES_KEY:    qualifiedName("SET_CURRENT_SUBTITLES_KEY")
@@ -43,8 +41,6 @@ export const actionCreators = {
   setVideoFormErrors:       createAction(constants.SET_VIDEO_FORM_ERRORS),
   clearVideoForm:           createAction(constants.CLEAR_VIDEO_FORM),
   setVideoTime:             createAction(constants.SET_VIDEO_TIME),
-  setVideoDuration:         createAction(constants.SET_VIDEO_DURATION),
-  toggleAnalyticsOverlay:   createAction(constants.TOGGLE_ANALYTICS_OVERLAY),
   setShareVideoTimeEnabled: createAction(
     constants.SET_SHARE_VIDEO_TIME_ENABLED
   ),

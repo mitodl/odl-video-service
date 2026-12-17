@@ -9,10 +9,6 @@ declare global {
     FEATURES: {
       [key: string]: boolean
     }
-    reactGaDebug: string
-    // Sent by ui/views.py:68 and read by util/google_analytics and
-    // util/withTracker, but absent from the old Flow declaration.
-    gaTrackingID: string
     cloudfront_base_url: string
     video: Video
     videoKey: string
@@ -27,7 +23,6 @@ declare global {
     // thumbnail upload; absent from the old Flow declaration.
     thumbnail_upload_max_size: number
     status_code?: number
-    ga_dimension_camera: string
     sentry_dsn: string
     release_version: string
     environment: string
@@ -35,15 +30,10 @@ declare global {
 
   const videojs: (...args: any[]) => any
 
-  // Dev/test hooks that static/js/lib/api.ts reads off window to stub the
-  // analytics endpoint. Set by the browser console or a test, never by the app.
   interface Window {
     // Injected by the Redux DevTools browser extension; absent in production
     // and in tests, which is why store/configureStore falls back to `compose`.
     __REDUX_DEVTOOLS_EXTENSION_COMPOSE__?: typeof import("redux").compose
-    ovsMockAnalytics?: boolean
-    ovsMockAnalyticsData?: unknown
-    ovsMockAnalyticsError?: boolean
   }
 }
 
