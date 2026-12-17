@@ -34,15 +34,14 @@ export type VideoSource = {
   type: string
 }
 
-export type Video = {
+// What SimpleVideoSerializer sends for each video inside a collection.
+export type CollectionVideo = {
   key: string
   created_at: string
   title: string
   description: string
   description_format: DescriptionFormat
   collection_key: string
-  collection_title: string
-  multiangle: boolean
   videofile_set: Array<VideoFile>
   videothumbnail_set: Array<VideoThumbnail>
   videosubtitle_set: Array<VideoSubtitle>
@@ -51,14 +50,20 @@ export type Video = {
   collection_view_lists: Array<string>
   is_public: boolean
   is_private: boolean
-  is_logged_in_only: boolean
-  sources: Array<VideoSource>
-  youtube_id: string | null
   cloudfront_url: string
   // In the Video serializer (ui/serializers.py:295,334,600) and on the model as
   // URLField(null=True, blank=True) (ui/models.py:372). EditVideoFormDialog
   // reads video.cta_link; the Flow type never declared it.
   cta_link: string | null
+}
+
+// What VideoSerializer sends for a single video.
+export type Video = CollectionVideo & {
+  collection_title: string
+  multiangle: boolean
+  is_logged_in_only: boolean
+  sources: Array<VideoSource>
+  youtube_id: string | null
 }
 
 export type VideoUpdatePayload = {

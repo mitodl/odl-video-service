@@ -24,9 +24,8 @@ import * as collectionUiActions from "../actions/collectionUi"
 import { DIALOGS } from "../constants"
 
 import type { Collection } from "../types/collectionTypes"
-import type { RestState } from "../types/restTypes"
 import type { DescriptionFormat } from "../types/descriptionTypes"
-import type { Video } from "../types/videoTypes"
+import type { CollectionVideo } from "../types/videoTypes"
 import type { CommonUiState } from "../reducers/commonUi"
 import type { RootState } from "../types/rootState"
 import * as commonUiActions from "../actions/commonUi"
@@ -334,7 +333,7 @@ export class CollectionDetailPage extends React.Component<Props> {
     )
   }
 
-  renderVideos(videos: Array<Video>, isAdmin: boolean) {
+  renderVideos(videos: Array<CollectionVideo>, isAdmin: boolean) {
     if (videos.length === 0) {
       return this.renderEmptyVideoMessage(isAdmin)
     }
@@ -429,16 +428,7 @@ const enabledDialogs = {
 
 export const mapStateToProps = (state: RootState, ownProps: OwnProps) => {
   const { match } = ownProps
-  const { commonUi } = state
-  /*
-   * types/rootState types this slice as RestState<Map<string, Collection>>,
-   * after the `new Map()` in the endpoint's `initialState`. What actually
-   * lands in `data` is a single Collection -- collectionsEndpoint.getFunc
-   * resolves api.getCollection(key) -- which is what the three reads below
-   * expect and have always got. Narrowed here rather than corrected in
-   * types/rootState, which this change does not own.
-   */
-  const collections = state.collections as unknown as RestState<Collection>
+  const { collections, commonUi } = state
 
   const collectionKey = match.params.collectionKey
   const collection =

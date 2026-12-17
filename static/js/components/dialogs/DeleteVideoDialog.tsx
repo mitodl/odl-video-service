@@ -11,14 +11,14 @@ import { makeCollectionUrl } from "../../lib/urls"
 
 import type { Collection } from "../../types/collectionTypes"
 import type { RootState } from "../../types/rootState"
-import type { Video } from "../../types/videoTypes"
+import type { CollectionVideo } from "../../types/videoTypes"
 
 type DialogProps = {
   dispatch: ThunkDispatch<RootState, unknown, UnknownAction>
   open: boolean
   hideDialog: () => void
   shouldUpdateCollection: boolean
-  video: Video
+  video: CollectionVideo
   window?: Window
 }
 
@@ -71,7 +71,7 @@ export class DeleteVideoDialog extends React.Component<DialogProps> {
 
 type OwnProps = {
   collection?: Collection
-  video?: Video
+  video?: CollectionVideo
 }
 
 export const mapStateToProps = (state: RootState, ownProps: OwnProps) => {

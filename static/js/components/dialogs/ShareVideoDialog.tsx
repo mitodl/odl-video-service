@@ -13,7 +13,7 @@ import { actions } from "../../actions"
 import type { Collection } from "../../types/collectionTypes"
 import type { ActionCreator } from "../../types/reduxTypes"
 import type { RootState } from "../../types/rootState"
-import type { Video, VideoUiState } from "../../types/videoTypes"
+import type { CollectionVideo, VideoUiState } from "../../types/videoTypes"
 
 type DialogProps = {
   dispatch: Dispatch
@@ -105,7 +105,7 @@ class ShareVideoDialog extends React.Component<DialogProps> {
 
 type OwnProps = {
   collection?: Collection
-  video?: Video | null
+  video?: CollectionVideo | null
 }
 
 const mapStateToProps = (state: RootState, ownProps: OwnProps) => {

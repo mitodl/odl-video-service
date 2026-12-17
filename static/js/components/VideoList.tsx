@@ -2,12 +2,12 @@ import React from "react"
 
 import VideoCard from "./VideoCard"
 
-import type { Video } from "../types/videoTypes"
+import type { CollectionVideo } from "../types/videoTypes"
 
 type Props = {
   className?: string
   style?: React.CSSProperties
-  videos: Array<Video> | null
+  videos: Array<CollectionVideo> | null
   isAdmin: boolean
   showDeleteVideoDialog: (videoKey: string) => void
   showEditVideoDialog: (videoKey: string) => void
@@ -30,7 +30,7 @@ export class VideoList extends React.Component<Props> {
     )
   }
 
-  renderVideoCard(video: Video) {
+  renderVideoCard(video: CollectionVideo) {
     return (
       <VideoCard
         key={video.key}

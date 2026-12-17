@@ -17,7 +17,7 @@ A video hosting platform for MIT's Office of Digital Learning (ODL). Videos are 
 | Auth | Keycloak OIDC via `social-auth-app-django` |
 | Video delivery | AWS S3 + CloudFront (signed URLs) |
 | Transcoding | AWS MediaConvert (via `mitol-django-transcoding`) |
-| Frontend | React 18, Redux, Flow types, Webpack 5 |
+| Frontend | React 18, Redux, TypeScript, Webpack 5 |
 | JS test runner | Mocha + Chai + @testing-library/react |
 | JS package manager | Yarn 1.22.22 |
 | Node version | 24.20.0 |
@@ -61,7 +61,7 @@ yarn coverage
 yarn watch
 
 # Single file
-./scripts/test/js_test.sh static/js/components/VideoPlayer_test.js
+./scripts/test/js_test.sh static/js/components/VideoPlayer_test.tsx
 ```
 
 ---
@@ -88,6 +88,9 @@ Migrations are excluded from ruff linting and formatting — never run ruff on m
 ```bash
 # ESLint
 yarn lint          # lint static/js
+
+# Type-check everything except the tests
+yarn tsc
 
 # Format with prettier-eslint
 yarn fmt           # write changes
@@ -173,7 +176,7 @@ The `web` service runs `uwsgi`, the `watch` service runs webpack in dev mode wit
 
 ### Frontend (React)
 - **React 18** (`createRoot`) — class components throughout, no hooks; `@testing-library/react` for testing
-- **Flow types** (not TypeScript) — `.flowconfig` present, `flow-bin` installed
+- **TypeScript**, not yet `strict` — Babel strips the types, so a type error does not fail the build; `yarn tsc` and the CI ledger (`scripts/test/ledger.sh`) check them. Shared types live in `static/js/types/`
 - Redux + redux-thunk + redux-actions for state management
 - Video.js 8 for video playback with quality selector, HLS, annotations
 - Material Design via `@material/*` v0.33 (old MDC Web API)
@@ -197,8 +200,8 @@ The `web` service runs `uwsgi`, the `watch` service runs webpack in dev mode wit
 ## Test File Naming Conventions
 
 - **Python**: `*_test.py` suffix (e.g., `models_test.py`, `views_test.py`) — MIT ODL convention
-- **JavaScript**: `*_test.js` suffix (e.g., `VideoPlayer_test.js`, `App_test.js`)
-- **Do not** create `test_*.py` or `test_*.js` files — they break from convention and may not be picked up by the test scripts correctly
+- **TypeScript**: `*_test.ts` / `*_test.tsx` suffix (e.g., `VideoPlayer_test.tsx`, `App_test.tsx`)
+- **Do not** create `test_*.py` or `test_*.ts` files — they break from convention and may not be picked up by the test scripts correctly
 
 ---
 
@@ -234,7 +237,7 @@ The `web` service runs `uwsgi`, the `watch` service runs webpack in dev mode wit
 ## Common Gotchas for AI Agents
 
 1. **React 18, class components only** — The codebase has no hooks or stateful function components; match it with `React.Component`. `setState` outside event handlers is batched, so the DOM updates later, not inside the call — tests must `waitFor` it.
-2. **Flow types, not TypeScript** — Type annotations use Flow syntax (`// @flow`, `: string`, `?string`).
+2. **TypeScript, not Flow** — New files under `static/js` are `.ts`, or `.tsx` if they contain JSX. Don't add Flow syntax (`// @flow`, `?string`).
 3. **`uv` for Python** — All Python commands must be prefixed with `uv run` (e.g., `uv run pytest`, `uv run python manage.py`). Do not use `pip install`.
 4. **`yarn` for JS** — Use `yarn add` / `yarn install`, not `npm install`.
 5. **Moira → KeycloakGroup rename** — The permission group model was `MoiraList`, now `KeycloakGroup`. Migrations reference both names. Don't re-introduce `MoiraList`.
@@ -244,4 +247,4 @@ The `web` service runs `uwsgi`, the `watch` service runs webpack in dev mode wit
 9. **`social_django` conditionally enabled** — It is commented out of `INSTALLED_APPS`/`MIDDLEWARE` defaults but added at runtime when `USE_KEYCLOAK=True`. Don't hardcode it into the base lists.
 10. **Encrypted fields** — `EdxEndpoint.client_id` and `secret_key` use `EncryptedTextField` from `django-encrypted-model-fields`. They require `FIELD_ENCRYPTION_KEY` to be set.
 11. **`TimestampedModel` base** — All domain models should extend `TimestampedModel` from `odl_video.models`, which provides `created_at`, `updated_at`, and a custom manager with auto-updated `updated_at` on `.update()`.
-12. **JS test files must match `*_test.js`** — The test runner glob is `static/**/*/*_test.js`. Files not matching this pattern are silently ignored.
+12. **Front-end test files must match `*_test.{js,ts,tsx}`** — The test runner glob is `static/**/*/*_test.{js,ts,tsx}`. Files not matching this pattern are silently ignored.

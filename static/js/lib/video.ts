@@ -12,7 +12,7 @@ import {
   VIDEO_STATUS_RETRANSCODING,
   ENCODING_HLS
 } from "../constants"
-import type { Video, VideoFile } from "../types/videoTypes"
+import type { CollectionVideo, VideoFile } from "../types/videoTypes"
 
 import _videojs from "video.js"
 import { makeVideoFileName, makeVideoFileUrl } from "./urls"
@@ -58,7 +58,7 @@ export const videojs = _videojs
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 require("@silvermine/videojs-quality-selector")(videojs)
 
-export const getHLSEncodedUrl = (video: Video): string | null => {
+export const getHLSEncodedUrl = (video: CollectionVideo): string | null => {
   const videofile = video.videofile_set.find(
     videofile => videofile.encoding === ENCODING_HLS
   )
@@ -66,7 +66,7 @@ export const getHLSEncodedUrl = (video: Video): string | null => {
   return videofile ? videofile.cloudfront_url : null
 }
 
-export const videoIsProcessing: (video: Video) => boolean = R.compose(
+export const videoIsProcessing: (video: CollectionVideo) => boolean = R.compose(
   R.includes(R.__, [
     VIDEO_STATUS_CREATED,
     VIDEO_STATUS_UPLOADING,
@@ -78,7 +78,7 @@ export const videoIsProcessing: (video: Video) => boolean = R.compose(
 // All states where an async chain (upload or retranscode) is actively in-flight.
 // Attempting a second replace while any of these are active would cause two
 // concurrent chains to race, with the slower one overwriting the faster one.
-export const videoIsInFlight: (video: Video) => boolean = R.compose(
+export const videoIsInFlight: (video: CollectionVideo) => boolean = R.compose(
   R.includes(R.__, [
     VIDEO_STATUS_CREATED,
     VIDEO_STATUS_UPLOADING,
@@ -89,7 +89,7 @@ export const videoIsInFlight: (video: Video) => boolean = R.compose(
   R.prop("status")
 )
 
-export const videoHasError: (video: Video) => boolean = R.compose(
+export const videoHasError: (video: CollectionVideo) => boolean = R.compose(
   R.includes(R.__, [
     VIDEO_STATUS_UPLOAD_FAILED,
     VIDEO_STATUS_TRANSCODE_FAILED_INTERNAL,
@@ -99,7 +99,7 @@ export const videoHasError: (video: Video) => boolean = R.compose(
   R.prop("status")
 )
 
-export const saveToDropbox = (video: Video) => {
+export const saveToDropbox = (video: CollectionVideo) => {
   const options = {
     //Simple error alert if something goes wrong with the dropbox transfer
     error: function(errorMessage: string) {

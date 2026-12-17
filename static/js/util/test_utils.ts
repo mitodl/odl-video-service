@@ -48,7 +48,6 @@ export const makeCounter = (): (() => number) => {
       i += 1
     }
   })()
-  // $FlowFixMe: Flow doesn't know that this always returns a number
   return () => gen.next().value
 }
 

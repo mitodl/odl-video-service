@@ -39,7 +39,6 @@ describe("withPagedCollections", () => {
             count:       0,
             currentPage: 42,
             pages:       {
-              // $FlowFixMe
               42: {}
             }
           }

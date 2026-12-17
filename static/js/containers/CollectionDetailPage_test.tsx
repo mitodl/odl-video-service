@@ -68,7 +68,6 @@ describe("CollectionDetailPage", () => {
       ]
       testDefs.forEach(testDef => {
         const { opts, expected } = testDef
-        // $FlowFixMe: we can coerce to string.
         it(`it selects collection as ${expected} when opts are ${JSON.stringify(
           opts
         )} `, () => {
@@ -147,7 +146,6 @@ describe("CollectionDetailPage", () => {
       ]
       testDefs.forEach(testDef => {
         const { opts, expected } = testDef
-        // $FlowFixMe: we can coerce to string.
         it(`it selects needsUpdate as ${expected} when opts are ${JSON.stringify(
           opts
         )} `, () => {

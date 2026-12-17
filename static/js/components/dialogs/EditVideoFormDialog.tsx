@@ -22,6 +22,7 @@ import {
 } from "../../lib/dialog"
 
 import type {
+  CollectionVideo,
   Video,
   VideoUiState,
   VideoUpdatePayload
@@ -34,19 +35,28 @@ import { videoHasError, videoIsProcessing } from "../../lib/video"
 import { DESCRIPTION_FORMAT_HTML } from "../../constants"
 
 /*
+ * The video page passes a full Video; the collection page passes one of the
+ * collection's own videos, which carries fewer fields.
+ *
+ * FOLLOW-UP: determineViewChoice reads is_logged_in_only, which is one of the
+ * missing ones, so from the collection page it is always undefined.
+ */
+type EditableVideo = CollectionVideo & Partial<Video>
+
+/*
  * The props this dialog reads that come from whoever renders it, rather than
  * from the store. Both are optional and mapStateToProps branches on which one
  * it got -- see the comment there.
  */
 type OwnProps = {
   collection?: Collection | null
-  video?: Video | null
+  video?: EditableVideo | null
 }
 
 type DialogProps = {
   dispatch: AppDispatch
   videoUi: VideoUiState
-  video: Video | null
+  video: EditableVideo | null
   open: boolean
   hideDialog: () => void
   shouldUpdateCollection: boolean
@@ -146,7 +156,7 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     }
   }
 
-  determineViewChoice(video: Video) {
+  determineViewChoice(video: EditableVideo) {
     if (video.is_private) {
       return PERM_CHOICE_NONE
     } else if (video.is_public) {
@@ -160,7 +170,7 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     }
   }
 
-  initializeFormWithVideo(video: Video) {
+  initializeFormWithVideo(video: EditableVideo) {
     const { dispatch } = this.props
 
     const viewChoice = this.determineViewChoice(video)
@@ -725,7 +735,7 @@ const mapStateToProps = (state: RootState, ownProps: OwnProps) => {
 
   // The dialog needs a Video object passed in as a prop. Depending on the container that includes this dialog,
   // that video can be retrieved in a couple different ways.
-  let selectedVideo: Video | null | undefined,
+  let selectedVideo: EditableVideo | null | undefined,
     shouldUpdateCollection: boolean | undefined
   if (video) {
     selectedVideo = video

@@ -13,6 +13,7 @@ import type {
   CollectionFormState,
   CollectionUiState
 } from "../types/collectionTypes"
+import type { CollectionVideo } from "../types/videoTypes"
 import type { RestState } from "../types/restTypes"
 import type {} from "../reducers/collectionUi"
 
@@ -23,7 +24,10 @@ export const getActiveCollectionDetail = (state: {
     state.collections.data :
     null
 
-export const getVideoWithKey = (collection: Collection, key: string) =>
+export const getVideoWithKey = (
+  collection: Collection,
+  key: string
+): CollectionVideo | undefined =>
   R.compose(R.find(R.propEq(key, "key")), R.defaultTo([]))(collection.videos)
 
 export const getFormKey = (isNew: boolean): string =>

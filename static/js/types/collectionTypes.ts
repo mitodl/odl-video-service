@@ -1,7 +1,8 @@
-import type { Video } from "./videoTypes"
+import type { CollectionVideo } from "./videoTypes"
 import type { User } from "./userTypes"
 import type { DescriptionFormat } from "./descriptionTypes"
 
+// What CollectionListSerializer sends.
 export type CollectionListItem = {
   key: string
   // In the serializer's `fields` tuple (ui/serializers.py:418) and returned on
@@ -13,7 +14,6 @@ export type CollectionListItem = {
   description_format: DescriptionFormat
   view_lists: Array<string>
   admin_lists: Array<string>
-  is_logged_in_only: boolean
   video_count: number
   edx_course_id: string | null
   // ui/serializers.py:354-355: `owner` is a PrimaryKeyRelatedField, so it is
@@ -29,13 +29,26 @@ export type CollectionListItem = {
   stream_source: string | null
 }
 
+// What CollectionSerializer sends for a single collection.
 export type Collection = CollectionListItem & {
-  videos: Array<Video>
+  videos: Array<CollectionVideo>
   is_admin: boolean
-  is_edx_course_admin: boolean
+  is_logged_in_only: boolean
 }
 
-export type CollectionList = Array<CollectionListItem>
+/*
+ * The paginated body of GET /api/v0/collections/, which is also what the
+ * collectionsList slice stores. `results` is optional because the slice starts
+ * out as an empty array, and the counts are because a POST replaces `data`
+ * with `{ results }` alone (see collectionsListEndpoint.postSuccessHandler).
+ */
+export type CollectionListResponse = {
+  results?: Array<CollectionListItem>
+  count?: number
+  num_pages?: number
+  start_index?: number
+  end_index?: number
+}
 
 export type CollectionFormState = {
   key: string | null
@@ -93,7 +106,7 @@ export type CollectionUiState = {
 }
 
 export type CollectionsPage = {
-  collections: Array<Collection>
+  collections: Array<CollectionListItem>
   status: string
 }
 

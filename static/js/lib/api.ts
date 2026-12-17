@@ -9,8 +9,7 @@ import type { VideoUpdatePayload } from "../types/videoTypes"
 /**
  * An Error that carries the HTTP status that produced it.
  *
- * Replaces a `$FlowFixMe` that assigned `.status` onto a plain Error, which
- * Flow could not express and so was suppressed rather than typed.
+ * A subclass so that `.status` is typed rather than assigned onto a plain Error.
  */
 export class HttpError extends Error {
   status: number

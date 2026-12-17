@@ -12,11 +12,11 @@ import {
 } from "../lib/video"
 import DropboxChooser from "react-dropbox-chooser"
 
-import type { Video } from "../types/videoTypes"
+import type { CollectionVideo } from "../types/videoTypes"
 import type { MenuItem } from "../types/uiTypes"
 
 type VideoCardProps = {
-  video: Video
+  video: CollectionVideo
   isAdmin: boolean
   isMenuOpen: boolean
   showDeleteVideoDialog: () => void

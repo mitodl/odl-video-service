@@ -12,16 +12,14 @@
     "noEmit": true,
     "isolatedModules": true,
 
-    // allowJs without checkJs lets .ts and .js coexist during the migration:
-    // TypeScript resolves imports into the remaining Flow-annotated .js files
-    // without trying to typecheck them.
+    // Only the two test harness files (babelhook.js, global_init.js) are still
+    // JavaScript. They can be imported but are not type-checked.
     "allowJs": true,
     "checkJs": false,
 
     // Deliberately off for now. The codebase has ~1000 latent type defects
-    // inherited from years of unchecked Flow annotations; turning these on
-    // before the conversion is done would bury real regressions in noise.
-    // Flip them on in the final step, once no .js remains under static/js.
+    // inherited from years of unchecked Flow annotations; turning these on is
+    // its own change.
     "strict": false,
     "noImplicitAny": false,
 

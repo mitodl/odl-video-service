@@ -369,20 +369,10 @@ const mapStateToProps = (state: RootState, ownProps: { videoKey: string }) => {
       null
   const needsUpdate = !videos.processing && !videos.loaded
 
-  /*
-   * types/rootState types this slice's `data` as Map<string, Collection>,
-   * after the endpoint's `initialState: { ...INITIAL_STATE, data: new Map() }`.
-   * The collections endpoint declares no getSuccessHandler, though, so
-   * redux-hammock replaces `data` outright with the GET payload -- one
-   * Collection -- which is what this selector has always read. The cast is
-   * erased at runtime and only tells tsc what the slice really holds here.
-   */
-  const collectionsData = collections.data as unknown as Collection | null
-
   // Get the collection if video exists
   const collection =
-    video && collectionsData && collectionsData.key === video.collection_key ?
-      collectionsData :
+    video && collections.data && collections.data.key === video.collection_key ?
+      collections.data :
       null
 
   // Only fetch collection if not processing, not loaded, and we don't have it

@@ -2,7 +2,10 @@ import { GET, PATCH, POST, INITIAL_STATE } from "redux-hammock/constants"
 import * as R from "ramda"
 
 import * as api from "../lib/api"
-import type { Collection, CollectionList } from "../types/collectionTypes"
+import type {
+  Collection,
+  CollectionListResponse
+} from "../types/collectionTypes"
 import {
   CLEAR_COLLECTION_ERRORS,
   CLEAR_COLLECTION_DATA
@@ -12,11 +15,11 @@ export const collectionsListEndpoint = {
   name:               "collectionsList",
   verbs:              [GET, POST],
   initialState:       { ...INITIAL_STATE, data: [] },
-  getFunc:            (): Promise<CollectionList> => api.getCollections(),
+  getFunc:            (): Promise<CollectionListResponse> => api.getCollections(),
   postFunc:           (collection: Collection) => api.createCollection(collection),
   postSuccessHandler: (
     payload: Collection,
-    data: { results?: Array<Collection> } | null
+    data: CollectionListResponse | null
   ) => {
     return { results: [payload, ...(data ? data.results || [] : [])] }
   }

@@ -113,7 +113,6 @@ describe("videoUi", () => {
     }
 
     beforeEach(() => {
-      // $FlowFixMe : flow thinks 2nd parameter is not used, but it is.
       store = configureTestStore(rootReducer, { videoUi: initialVideoUiState })
     })
 

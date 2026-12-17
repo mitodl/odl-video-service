@@ -1,7 +1,7 @@
 import type { RestState } from "./restTypes"
 import type {
   Collection,
-  CollectionListItem,
+  CollectionListResponse,
   CollectionUiState,
   CollectionsPagination
 } from "./collectionTypes"
@@ -15,10 +15,11 @@ import type { DialogVisibilityState } from "../lib/dialog"
  * reducers plus one slice per entry in lib/redux_rest's `endpoints`, each
  * derived by redux-hammock's deriveReducers and therefore a RestState.
  *
- * The REST slices' type parameters come from each endpoint's `initialState`
- * rather than from its name -- several store a Map keyed by the record's key,
- * not an array, and getting that backwards is exactly the kind of mistake the
- * old `Record<string, any>` placeholder could not catch.
+ * The REST slices' type parameters describe what `data` holds once a request
+ * succeeds. redux-hammock replaces `data` with the response unless the
+ * endpoint declares a success handler, so `initialState` is not a guide:
+ * `collections` starts as an empty Map but holds one Collection after a GET.
+ * Only `videos` really accumulates a Map.
  */
 
 export type CommonUiState = DialogVisibilityState & {
@@ -38,11 +39,12 @@ export type RootState = {
   toast: ToastState
 
   // derived from lib/redux_rest endpoints
-  collectionsList: RestState<Array<CollectionListItem>>
-  collections: RestState<Map<string, Collection>>
+  collectionsList: RestState<CollectionListResponse>
+  // null after CLEAR_COLLECTION_DATA
+  collections: RestState<Collection | null>
   uploadVideo: RestState<unknown>
   videos: RestState<Map<string, Video>>
   videoSubtitles: RestState<Map<string, unknown>>
   syncCollectionEdX: RestState<unknown>
-  potentialCollectionOwners: RestState<Array<User>>
+  potentialCollectionOwners: RestState<{ users: Array<User> }>
 }

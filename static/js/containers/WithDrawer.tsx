@@ -48,21 +48,9 @@ class WithDrawer extends React.Component<Props> {
   }
 }
 
-/*
- * `collectionsList.data` is the paginated response body the API returns --
- * `{ results: [...] }` -- not the bare array rootState.ts declares it to be.
- * Narrowed here rather than corrected there, since that file is out of scope
- * for this conversion; see the reported type gap.
- */
-type CollectionsListResponse = {
-  results: Array<CollectionListItem>
-}
-
 const mapStateToProps = (state: RootState) => {
   const { collectionsList, commonUi } = state
-  const collections = collectionsList.loaded ?
-    (collectionsList.data as unknown as CollectionsListResponse).results :
-    []
+  const collections = collectionsList.loaded ? collectionsList.data.results : []
   const needsUpdate = !collectionsList.processing && !collectionsList.loaded
 
   return {

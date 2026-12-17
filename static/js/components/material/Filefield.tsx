@@ -12,7 +12,7 @@ export default class Filefield extends React.Component<Props> {
   handleClick = () => {
     if (this.fileInput) {
       const uploadBtn = this.fileInput
-      // $FlowFixMe: I'm not sure if null is a valid value for this (maybe '' is better) but I don't want to change it
+      // Not sure null is a valid value here (maybe '' is better), but it works today
       uploadBtn.value = null
       uploadBtn.click()
     }

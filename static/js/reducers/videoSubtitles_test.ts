@@ -54,7 +54,6 @@ describe("videos endpoint", () => {
     const payload = new FormData()
     payload.append("collection_key", "fake-key")
     payload.append("video", "fake-key")
-    // $FlowFixMe
     // FormData.append takes string | Blob; this passes an array of plain
     // objects on purpose, so the cast keeps the call exactly as it was.
     payload.append("file", [{ name: "foo", data: "" }] as unknown as Blob)

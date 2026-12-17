@@ -6,7 +6,7 @@ import { MDCTemporaryDrawer } from "@material/drawer/dist/mdc.drawer"
 
 import { actions } from "../../actions"
 import { makeCollectionUrl } from "../../lib/urls"
-import type { Collection } from "../../types/collectionTypes"
+import type { CollectionListItem } from "../../types/collectionTypes"
 import type { RootState } from "../../types/rootState"
 import type { AsyncActionCreator } from "../../types/reduxTypes"
 
@@ -38,7 +38,7 @@ type DrawerProps = {
   onDrawerClose: () => void
   dispatch: ThunkDispatch<RootState, unknown, UnknownAction>
   needsUpdate: boolean
-  collections: Array<Collection>
+  collections: Array<CollectionListItem>
 }
 
 class Drawer extends React.Component<DrawerProps> {
@@ -172,16 +172,7 @@ class Drawer extends React.Component<DrawerProps> {
 
 const mapStateToProps = (state: RootState) => {
   const { collectionsList, commonUi } = state
-  /*
-   * `collectionsList.data` is the raw paginated response the API returns --
-   * `{ results: [...] }` -- not the bare array rootState.ts declares it to be.
-   * Narrowed here rather than corrected there, since that file is out of scope
-   * for this conversion; see the reported type gap.
-   */
-  const collections = collectionsList.loaded ?
-    (collectionsList.data as unknown as { results: Array<Collection> })
-      .results :
-    []
+  const collections = collectionsList.loaded ? collectionsList.data.results : []
   const needsUpdate = !collectionsList.processing && !collectionsList.loaded
 
   return {
