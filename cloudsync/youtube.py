@@ -12,7 +12,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload, MediaIoBaseUpload
-from smart_open.http import SeekableBufferedInputBase
+from smart_open.s3 import open as s3_open
 
 from ui.html import description_as_plain_text
 
@@ -259,8 +259,8 @@ class YouTubeApi:
             "status": {"privacyStatus": privacy},
         }
 
-        with SeekableBufferedInputBase(
-            videofile.bucket_name, videofile.s3_object_key
+        with s3_open(
+            videofile.bucket_name, videofile.s3_object_key, "rb", client=self.s3
         ) as s3_stream:
             request = self.client.videos().insert(
                 part=",".join(request_body.keys()),
@@ -269,9 +269,7 @@ class YouTubeApi:
                     s3_stream, mimetype="video/*", chunksize=-1, resumable=True
                 ),
             )
-
-        response = resumable_upload(request)
-        return response
+            return resumable_upload(request)
 
     def delete_video(self, video_id):
         """
