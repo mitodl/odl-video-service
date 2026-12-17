@@ -73,7 +73,7 @@ def test_upload_video_streams_from_s3(mocker):
     )
     # Undo the autouse youtube_mock patches that replace the S3 stream
     mocker.patch("cloudsync.youtube.boto3.client", return_value=s3)
-    mocker.patch("cloudsync.youtube.s3_open", s3_open)
+    s3_open_spy = mocker.patch("cloudsync.youtube.s3_open", wraps=s3_open)
     insert = mocker.patch("cloudsync.youtube.build")().videos.return_value.insert
     uploaded = []
 
@@ -85,6 +85,7 @@ def test_upload_video_streams_from_s3(mocker):
     insert.return_value.next_chunk.side_effect = next_chunk
     YouTubeApi().upload_video(videofile.video)
     assert uploaded == [content]
+    assert s3_open_spy.call_args.kwargs["client"] is s3
 
 
 def test_upload_video_no_id(mocker):
