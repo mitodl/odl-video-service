@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2026.12.17.1] - 2026-12-17
+
+### Changes
+
+- **Update babel monorepo to v7.29.17** (#1698) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency @testing-library/user-event to v14.6.14** (#1699) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency autoprefixer to v10.7.1** (#1701) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency acorn to v8.19.0** (#1696) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency prek to v0.5.12** (#1694) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency astral-sh/uv to v0.13.10** (#1700) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update nginx Docker tag to v1.31.10** (#1695) by 29139614+renovate[bot]@users.noreply.github.com
+- **Add Optibot configuration** (#1697) by tmacey@mit.edu
+- **Update dependency postcss-loader to v8.2.2** (#1693) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency minimizer-webpack-plugin to v5.14.1** (#1692) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency glob to v14 [SECURITY]** (#1681) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency django to v5.2.19** (#1678) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency postcss to v8.5.33** (#1690) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency flow-bin to v0.342.0** (#1680) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency @testing-library/user-event to v14.6.13** (#1677) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency sanitize-filename to v1.6.5** (#1679) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency astral-sh/uv to v0.13.9** (#1689) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update docker/dockerfile:1 Docker digest to 572cebb** (#1687) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency opentelemetry-api to v1.45.2 [SECURITY]** (#1675) by 29139614+renovate[bot]@users.noreply.github.com
+- **Assert uv.lock stays on revision 5** (#1676) by nlevesq@mit.edu
+- **fix: leave prek out of the production image** (#1686) by christopher.chudzicki@gmail.com
+
 ## [2026.11.19.1] - 2026-11-19
 
 ### Changes
