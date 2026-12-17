@@ -5,8 +5,11 @@ Tests for youtube api
 import random
 import string
 
+import boto3
 import pytest
 from googleapiclient.errors import HttpError
+from moto import mock_aws
+from smart_open.s3 import open as s3_open
 
 from cloudsync.conftest import MockHttpErrorResponse
 from cloudsync.youtube import YouTubeApi, YouTubeUploadException, strip_bad_chars
@@ -54,6 +57,35 @@ def test_upload_video(mocker):
     ]
     response = YouTubeApi().upload_video(videofile.video)
     assert response == video_upload_response
+
+
+@mock_aws
+def test_upload_video_streams_from_s3(mocker):
+    """
+    Test that upload_video hands YouTube the contents of the video's S3 object
+    """
+    content = bytes(range(256)) * 1024
+    videofile = VideoFileFactory()
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=videofile.bucket_name)
+    s3.put_object(
+        Bucket=videofile.bucket_name, Key=videofile.s3_object_key, Body=content
+    )
+    # Undo the autouse youtube_mock patches that replace the S3 stream
+    mocker.patch("cloudsync.youtube.boto3.client", return_value=s3)
+    s3_open_spy = mocker.patch("cloudsync.youtube.s3_open", wraps=s3_open)
+    insert = mocker.patch("cloudsync.youtube.build")().videos.return_value.insert
+    uploaded = []
+
+    def next_chunk():
+        media_body = insert.call_args.kwargs["media_body"]
+        uploaded.append(media_body.getbytes(0, media_body.size()))
+        return None, {"id": "M6LymW_8qVk"}
+
+    insert.return_value.next_chunk.side_effect = next_chunk
+    YouTubeApi().upload_video(videofile.video)
+    assert uploaded == [content]
+    assert s3_open_spy.call_args.kwargs["client"] is s3
 
 
 def test_upload_video_no_id(mocker):
