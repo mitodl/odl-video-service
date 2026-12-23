@@ -174,15 +174,14 @@ class VideoThumbnailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = models.VideoThumbnail
-        fields = (
+        fields = ("id", "created_at", "s3_object_key", "bucket_name", "cloudfront_url")
+        read_only_fields = (
             "id",
             "created_at",
             "s3_object_key",
             "bucket_name",
             "cloudfront_url",
-            "uploaded_by_user",
         )
-        read_only_fields = fields
 
 
 class VideoSubtitleSerializer(serializers.ModelSerializer):
