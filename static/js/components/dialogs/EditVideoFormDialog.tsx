@@ -594,6 +594,7 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
       !forShorts &&
       !thumbnailPreviewUrl &&
       existingThumbnail &&
+      existingThumbnail.uploaded_by_user &&
       existingThumbnailSize &&
       existingThumbnailSize.src ===
         sanitizeImgSrc(existingThumbnail.cloudfront_url) ?

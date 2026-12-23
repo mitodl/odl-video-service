@@ -28,6 +28,7 @@ from cloudsync.api import (
     convert_image_to_jpeg,
     create_thumbnail_in_s3,
     move_s3_objects,
+    process_mp4_outputs,
     replace_thumbnail_in_s3,
     upload_subtitle_to_s3,
 )
@@ -670,6 +671,29 @@ def _make_bilevel_png_file():
     return buf
 
 
+@pytest.mark.parametrize("existing", [True, False])
+def test_process_mp4_outputs_marks_thumbnail_as_captured(existing):
+    """A frame captured by transcoding isn't an upload, even when it replaces one at the same key"""
+    video = VideoFactory()
+    key = f"thumbnails/{video.hexkey}/video_thumbnail.0000000.jpg"
+    if existing:
+        VideoThumbnailFactory(video=video, s3_object_key=key, uploaded_by_user=True)
+
+    process_mp4_outputs(
+        [
+            {
+                "outputFilePaths": [f"s3://thumb-bucket/{key}"],
+                "videoDetails": {"widthInPx": 1280, "heightInPx": 720},
+            }
+        ],
+        video,
+    )
+
+    thumbnail = video.videothumbnail_set.get()
+    assert thumbnail.s3_object_key == key
+    assert thumbnail.uploaded_by_user is False
+
+
 # ---------------------------------------------------------------------------
 # Tests for replace_thumbnail_in_s3
 # ---------------------------------------------------------------------------
@@ -696,6 +720,7 @@ def test_replace_thumbnail_in_s3_updates_s3_and_model():
     thumbnail.refresh_from_db()
     assert thumbnail.max_width == 640
     assert thumbnail.max_height == 360
+    assert thumbnail.uploaded_by_user is True
 
     # The object must exist in S3 under the same key
     obj = s3c.get_object(Bucket="thumb-bucket", Key="thumbnails/abc/thumb.jpg")
@@ -787,6 +812,7 @@ def test_create_thumbnail_in_s3_creates_record_and_uploads():
     assert thumbnail.bucket_name == "thumbnail-bucket"
     assert thumbnail.max_width == 640
     assert thumbnail.max_height == 360
+    assert thumbnail.uploaded_by_user is True
     assert thumbnail.s3_object_key.startswith("thumbnails/")
     assert thumbnail.s3_object_key.endswith(".jpg")
 

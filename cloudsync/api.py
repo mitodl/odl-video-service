@@ -210,6 +210,8 @@ def process_mp4_outputs(outputs: list, video: Video) -> None:
                         "max_height": playlist.get("videoDetails", {}).get(
                             "heightInPx", 0
                         ),
+                        # The captured frame has replaced any image uploaded at this key
+                        "uploaded_by_user": False,
                     },
                 )
 
@@ -779,7 +781,8 @@ def replace_thumbnail_in_s3(thumbnail, file_data):
 
     thumbnail.max_width = width
     thumbnail.max_height = height
-    thumbnail.save(update_fields=["max_width", "max_height"])
+    thumbnail.uploaded_by_user = True
+    thumbnail.save(update_fields=["max_width", "max_height", "uploaded_by_user"])
 
     # Invalidate the CloudFront cache so the new image is served immediately.
     _invalidate_cloudfront_paths([thumbnail.s3_object_key])
@@ -827,6 +830,7 @@ def create_thumbnail_in_s3(video, file_data):
         bucket_name=bucket_name,
         max_width=width,
         max_height=height,
+        uploaded_by_user=True,
     )
 
 
