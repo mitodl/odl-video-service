@@ -700,6 +700,8 @@ class VideoThumbnail(VideoS3):
 
     max_width = models.IntegerField(null=True, blank=True)
     max_height = models.IntegerField(null=True, blank=True)
+    # False for a frame captured by transcoding, and for uploads made before this field existed
+    uploaded_by_user = models.BooleanField(default=False)
 
     def __str__(self):
         return f"{self.video.title}: {self.s3_object_key}"

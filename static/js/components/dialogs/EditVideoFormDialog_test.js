@@ -998,6 +998,17 @@ describe("EditVideoFormDialog", () => {
       })
     })
 
+    it("shows no note for a captured frame, which edX never gets", async () => {
+      video.videothumbnail_set[0].uploaded_by_user = false
+      renderComponent()
+      loadExistingThumbnail(1280, 960)
+      await new Promise(resolve => setTimeout(resolve, 0))
+      assert.notInclude(
+        document.querySelector("section.thumbnail-group").textContent,
+        "black bars"
+      )
+    })
+
     it("shows no note for a 16:9 existing thumbnail", async () => {
       renderComponent()
       loadExistingThumbnail(1280, 720)

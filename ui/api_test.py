@@ -635,7 +635,10 @@ def thumbnail_scenario(edx_api_scenario, settings):
         endpoint.save()
         video = edx_api_scenario.video_file_hls.video
         thumbnail = VideoThumbnailFactory(
-            video=video, bucket_name="thumb-bucket", s3_object_key="thumbs/t.jpg"
+            video=video,
+            bucket_name="thumb-bucket",
+            s3_object_key="thumbs/t.jpg",
+            uploaded_by_user=True,
         )
         s3 = boto3.client("s3", region_name="us-east-1")
         s3.create_bucket(Bucket="thumb-bucket")
@@ -694,6 +697,21 @@ def test_post_video_thumbnail_to_edx_no_thumbnail(
 
     assert api.post_video_thumbnail_to_edx(thumbnail_scenario.video) == {}
     assert reqmocker.call_count == 0
+
+
+def test_post_video_thumbnail_to_edx_skips_captured_frame(
+    mocker, reqmocker, thumbnail_scenario
+):
+    """A frame captured by transcoding is never sent, so it can't replace an image set in Studio"""
+    mocker.patch("ui.models.EdxEndpoint.refresh_access_token")
+    mocked_post = reqmocker.register_uri(
+        "POST", thumbnail_scenario.images_url, status_code=200, json={}
+    )
+    thumbnail_scenario.thumbnail.uploaded_by_user = False
+    thumbnail_scenario.thumbnail.save()
+
+    assert api.post_video_thumbnail_to_edx(thumbnail_scenario.video) == {}
+    assert mocked_post.call_count == 0
 
 
 def _posted_image_bytes(mocked_post):

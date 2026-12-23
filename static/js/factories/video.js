@@ -52,7 +52,8 @@ export const makeVideoThumbnail = (
   cloudfront_url: `https://fake.cloudfront.fake/${makeObjectKey(
     videoKey,
     encoding
-  )}`
+  )}`,
+  uploaded_by_user: true
 })
 
 export const makeVideoSubtitle = (

@@ -339,6 +339,8 @@ def get_thumbnail_dimension_error(width, height, shown_size=None):
 def post_video_thumbnail_to_edx(video, edx_endpoints=None):
     """
     Uploads a video's thumbnail to the Studio video image API of its collection's edX endpoints.
+    Only a thumbnail someone uploaded in OVS is sent: a frame captured by transcoding could replace
+    an image set in Studio.
     Endpoints without a studio_base_url are skipped, as are images that edX would reject.
 
     Args:
@@ -358,6 +360,8 @@ def post_video_thumbnail_to_edx(video, edx_endpoints=None):
     thumbnail = video.videothumbnail_set.first()
     course_id = video.collection.edx_course_id
     if not edx_endpoints or thumbnail is None or not course_id:
+        return {}
+    if not thumbnail.uploaded_by_user:
         return {}
     if not re.fullmatch(EDX_COURSE_KEY_PATTERN, course_id):
         log.warning(
@@ -381,7 +385,7 @@ def post_video_thumbnail_to_edx(video, edx_endpoints=None):
         return {}
     error = get_edx_video_image_error(image_bytes)
     if error:
-        # e.g. a frame auto-captured from a 4:3 or portrait video; uploads are already 16:9
+        # e.g. a portrait thumbnail uploaded for a YouTube Short; other uploads are already 16:9
         padded_bytes = pad_image_for_edx(image_bytes)
         if padded_bytes is None or get_edx_video_image_error(padded_bytes):
             log.warning(

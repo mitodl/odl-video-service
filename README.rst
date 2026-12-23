@@ -279,9 +279,12 @@ Create one ``EdxEndpoint`` per edX instance in the Django admin at
   ``https://studio.example.edu``. Video thumbnails are pushed to
   ``<studio_base_url>/api/contentstore/v0/videos/images/<course_id>/<video>``
   only when this is set; if it is blank they are skipped without a log message.
+  Only thumbnails uploaded in OVS are sent. A frame captured by transcoding
+  never is, so it can't replace an image set in Studio. Thumbnails uploaded
+  before OVS recorded this aren't sent until they are uploaded again.
   After setting it on an existing endpoint, press **Sync Videos with edX** on
-  each linked collection so videos already in edX get their thumbnails. Videos
-  whose thumbnail was already sent are skipped.
+  each linked collection to send the uploaded thumbnails of videos already in
+  edX. Videos whose thumbnail was already sent are skipped.
 
 Linking a collection to edX
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

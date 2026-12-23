@@ -28,6 +28,7 @@ export type VideoThumbnail = {
   s3_object_key:  string,
   bucket_name:    string,
   cloudfront_url: string,
+  uploaded_by_user: boolean,
 };
 
 export type VideoSource = {
