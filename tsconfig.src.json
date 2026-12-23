@@ -1,0 +1,12 @@
+{
+  // What `yarn tsc` checks: everything except the tests, whose known errors
+  // ledger.sh caps separately. Editors and the ledger use tsconfig.json.
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "node_modules",
+    "static/bundles",
+    "staticfiles",
+    "static/js/**/*_test.ts",
+    "static/js/**/*_test.tsx"
+  ]
+}

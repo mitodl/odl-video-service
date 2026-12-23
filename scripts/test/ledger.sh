@@ -12,6 +12,13 @@ FAIL=0
 
 check() { # name actual op expected
 	local name=$1 actual=$2 op=$3 expected=$4 ok
+	# [[ "" -le 0 ]] is true, so a metric whose tool crashed and printed nothing
+	# would pass every ceiling below.
+	if [[ ! $actual =~ ^[0-9]+$ ]]; then
+		printf "  FAIL  %-34s %s\n" "$name" "(not measured: got '$actual')"
+		FAIL=1
+		return
+	fi
 	case $op in
 	ge) [[ $actual -ge $expected ]] && ok=1 || ok=0 ;;
 	le) [[ $actual -le $expected ]] && ok=1 || ok=0 ;;
@@ -28,6 +35,10 @@ check() { # name actual op expected
 		FAIL=1
 	fi
 }
+
+# Every source scan uses this list. A scan left on '*.js' alone counts nothing
+# now that static/js is TypeScript, and a ceiling of 0 then passes for free.
+SRC=(--include='*.js' --include='*.jsx' --include='*.ts' --include='*.tsx')
 
 echo "=== migration ledger ==="
 
@@ -100,7 +111,7 @@ check "passing tests" "$TESTS" ge 505
 # comment at static/js/babelhook.js:22 ("adapted from
 # https://airbnb.io/enzyme/docs/..."), which mentions Enzyme without
 # importing it.
-ENZYME=$(grep -rlE 'from .enzyme.|require\(.enzyme.\)' static/js --include='*.js' 2>/dev/null | wc -l | tr -d ' ')
+ENZYME=$(grep -rlE 'from .enzyme.|require\(.enzyme.\)' static/js "${SRC[@]}" 2>/dev/null | wc -l | tr -d ' ')
 check "enzyme test files" "$ENZYME" le 0
 
 # data-testid is the escape hatch that turns an RTL migration back into
@@ -111,21 +122,19 @@ check "enzyme test files" "$ENZYME" le 0
 # Counts PRODUCTION files only. A testid on an inline fixture inside a test file
 # is not sprawl -- the thing worth capping is testids added to real components
 # to make an RTL query easy.
-TESTIDS=$(grep -rho 'data-testid' static/js --include='*.js' \
-	--exclude='*_test.js' --exclude-dir=testUtils --exclude-dir=factories 2>/dev/null | wc -l | tr -d ' ')
+TESTIDS=$(grep -rho 'data-testid' static/js "${SRC[@]}" \
+	--exclude='*_test.*' --exclude-dir=testUtils --exclude-dir=factories 2>/dev/null | wc -l | tr -d ' ')
 # le 15 -> le 0 (final review fix wave, hq#12640): the migration spent none of
 # its 15-testid budget end to end, so a future legitimate need should require
 # a visible, reviewed ledger edit rather than quietly fitting under headroom.
 check "data-testid in components" "$TESTIDS" le 0
 
 # May only decrease.
-FLOWFIX=$(grep -rho 'FlowFixMe' static/js --include='*.js' 2>/dev/null | wc -l | tr -d ' ')
+FLOWFIX=$(grep -rho 'FlowFixMe' static/js "${SRC[@]}" 2>/dev/null | wc -l | tr -d ' ')
 # le 40 -> le 22 (final review fix wave, hq#12640): current actual is 22 after
 # the full Enzyme -> RTL migration; ratchet the ceiling down to that measured
 # value so it can't silently creep back up.
-# le 22 -> le 20: removing the Universal Analytics code deleted two of them
-# (both in google_analytics_test.js).
-check "FlowFixMe occurrences" "$FLOWFIX" le 20
+check "FlowFixMe occurrences" "$FLOWFIX" le 0
 
 # Frozen. Adding a line here is how React 18 act() warnings get silenced --
 # turning a real signal about un-batched state updates into future flaky tests.
@@ -172,7 +181,11 @@ check "js_test.sh allowlist lines" "$ALLOWLIST" le 4
 # help: `${VENDORSUPP:-0}` is still `0 -le 4`. Only an explicit existence test
 # fails, and it has to say what the remover is supposed to do, or the next
 # phase just deletes the check to get green.
-SUPPFILE=static/js/testUtils/suppressVendorLifecycleWarnings.js
+# Extension-agnostic: this file converts .js -> .tsx during the TypeScript
+# migration, and a hardcoded .js path turns every gate below it into a
+# "file is gone" failure the moment it is renamed.
+SUPPFILE=$(find static/js/testUtils -maxdepth 1 \
+	-name 'suppressVendorLifecycleWarnings.*' -not -name '*_test.*' 2>/dev/null | head -1)
 if [[ ! -f $SUPPFILE ]]; then
 	printf "  FAIL  %-34s %s\n" "vendor lifecycle suppressions" \
 		"($SUPPFILE is gone)"
@@ -295,8 +308,8 @@ fi
 # let it fail closed. The tradeoff is that prose mentioning findDOMNode in
 # some future file would trip this; that is the safe direction for an
 # invariant, and the only files that legitimately name it are excluded.
-OWN_FINDDOMNODE=$(grep -rhoE '\bfindDOMNode\b' static/js --include='*.js' \
-	--exclude='suppressVendorLifecycleWarnings*.js' 2>/dev/null | wc -l | tr -d ' ')
+OWN_FINDDOMNODE=$(grep -rhoE '\bfindDOMNode\b' static/js "${SRC[@]}" \
+	--exclude='suppressVendorLifecycleWarnings*' 2>/dev/null | wc -l | tr -d ' ')
 check "own findDOMNode references" "${OWN_FINDDOMNODE:-0}" le 0
 
 # The legacy context API symbols, on the same bare-symbol rule and for the
@@ -311,7 +324,8 @@ check "own findDOMNode references" "${OWN_FINDDOMNODE:-0}" le 0
 # it is the same one-word change, and redundancy that can be evaded is not
 # redundancy.
 OWN_LEGACY_CONTEXT=$(grep -rhoE '\b(childContextTypes|contextTypes|getChildContext)\b' \
-	static/js --include='*.js' --exclude='suppressVendorLifecycleWarnings*.js' 2>/dev/null | wc -l | tr -d ' ')
+	static/js "${SRC[@]}" \
+	--exclude='suppressVendorLifecycleWarnings*' 2>/dev/null | wc -l | tr -d ' ')
 check "own legacy context API references" "${OWN_LEGACY_CONTEXT:-0}" le 0
 
 # Every @material/* package that SCSS imports must be a DECLARED dependency.
@@ -406,6 +420,58 @@ if [[ -f .stryker-baseline.json && -f reports/mutation/mutation.json ]]; then
 else
 	printf "  SKIP  %-34s %s\n" "mutation score" "(no baseline or report)"
 fi
+
+# --- Flow -> TypeScript migration (mitodl/hq#11774) -------------------------
+#
+# Ceilings, all meant to only ever fall.
+#
+# Flow is gone, so this is a regression guard: an `// @flow` file would be
+# parsed as TypeScript or plain JavaScript and checked by nothing.
+FLOWFILES=$(grep -rl "@flow" static/js "${SRC[@]}" 2>/dev/null | wc -l | tr -d ' ')
+check "flow-annotated files" "$FLOWFILES" le 0
+
+# Explicit `any`, counted by asking ESLint rather than by grepping.
+#
+# This gate used to grep for \bany\b with comment lines stripped. That was
+# wrong twice over: it counted English prose inside JSX ("at any time" in
+# TermsPage alone scored 67) and it needed a second gate to excuse the
+# inherited `Action<any, null>` reducer signature. @typescript-eslint knows
+# which occurrences are actually the type, so it is the authoritative source --
+# and a gate that disagrees with the linter it stands in for only teaches
+# people to ignore it.
+#
+# Includes the 8 inherited `Action<any, ...>` signatures. Every reducer is
+# converted now, so that subtotal is fixed and this whole number can only fall.
+# It reaches 0 when action payloads become discriminated unions and the
+# remaining REST/test-helper placeholders get real types.
+ANYS=$(node ./node_modules/eslint/bin/eslint.js ./static/js --ext .js,.ts,.tsx -f json 2>/dev/null |
+	node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const f=JSON.parse(s);let n=0;for(const x of f)for(const m of x.messages)if(m.ruleId==="@typescript-eslint/no-explicit-any")n++;console.log(n)})')
+check "explicit any (eslint)" "$ANYS" le 53
+
+# TypeScript errors, split by source vs test.
+#
+# Source files must be clean -- that is the gate. Test files are not, and the
+# remaining errors are all one shape: a test builds a deliberately partial
+# fixture ({ needsUpdate: true }) and hands it to a component whose Props type
+# is complete. Completing those fixtures would change what the tests isolate,
+# so they are typed properly in the strict-mode task rather than papered over
+# now. Ceiling, so the number can only fall.
+#
+# tsc exits non-zero for type errors and also when it cannot run at all. The
+# second case prints no "error TS" line, which would count as zero errors.
+TSC_LOG=$(node ./node_modules/.bin/tsc --noEmit 2>&1)
+TSC_STATUS=$?
+TSC_OUT=$(echo "$TSC_LOG" | grep "error TS")
+if [[ $TSC_STATUS -ne 0 && -z $TSC_OUT ]]; then
+	echo "$TSC_LOG" | tail -5 | sed 's/^/        /'
+	TSC_SRC="tsc exited $TSC_STATUS"
+	TSC_TEST=$TSC_SRC
+else
+	TSC_SRC=$(echo "$TSC_OUT" | grep -v "_test\." | grep -c "error TS")
+	TSC_TEST=$(echo "$TSC_OUT" | grep -c "_test\.")
+fi
+check "tsc errors in sources" "$TSC_SRC" le 0
+check "tsc errors in tests" "$TSC_TEST" le 47
 
 echo
 if [[ $FAIL -ne 0 ]]; then
