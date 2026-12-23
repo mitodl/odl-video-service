@@ -25,20 +25,6 @@ export const getThumbnailDimensionError = (
   return null
 }
 
-// A note for a thumbnail that is already stored but that edX will show adjusted, or null
-export const getExistingThumbnailNote = (
-  width: number,
-  height: number
-): ?string => {
-  if (!isSixteenByNine(width, height)) {
-    return `This thumbnail is ${width}x${height}, not 16:9, so edX courses show it with black bars. Replace it with a 16:9 image to fill the frame.`
-  }
-  if (isTooSmall(width, height)) {
-    return `This thumbnail is ${width}x${height}, smaller than ${minSize()}, so edX courses show it enlarged. Replace it with a larger 16:9 image.`
-  }
-  return null
-}
-
 export const getImageDimensions = (
   file: File
 ): Promise<{ width: number, height: number }> =>

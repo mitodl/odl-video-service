@@ -798,13 +798,6 @@ describe("EditVideoFormDialog", () => {
         { target: { files: [file] } }
       )
 
-    const loadExistingThumbnail = (width: number, height: number) => {
-      const img = document.querySelector("section.thumbnail-group img")
-      Object.defineProperty(img, "naturalWidth", { value: width })
-      Object.defineProperty(img, "naturalHeight", { value: height })
-      fireEvent.load(img)
-    }
-
     it("tells the user the thumbnail requirements", () => {
       renderComponent()
       const section = document.querySelector("section.thumbnail-group")
@@ -840,16 +833,6 @@ describe("EditVideoFormDialog", () => {
         assert.notInclude(
           document.querySelector("section.thumbnail-group").textContent,
           "Thumbnails must be 16:9"
-        )
-      })
-
-      it("shows no black-bars note for a portrait existing thumbnail", async () => {
-        renderComponent()
-        loadExistingThumbnail(1080, 1920)
-        await new Promise(resolve => setTimeout(resolve, 0))
-        assert.notInclude(
-          document.querySelector("section.thumbnail-group").textContent,
-          "black bars"
         )
       })
     })
@@ -984,104 +967,6 @@ describe("EditVideoFormDialog", () => {
       await new Promise(resolve => setTimeout(resolve, 0))
 
       sinon.assert.calledOnce(uploadStub)
-    })
-
-    it("explains that a non-16:9 existing thumbnail gets black bars in edX", async () => {
-      renderComponent()
-      loadExistingThumbnail(1280, 960)
-      await waitFor(() => {
-        const text = document.querySelector(
-          "section.thumbnail-group"
-        ).textContent
-        assert.include(text, "1280x960")
-        assert.include(text, "black bars")
-      })
-    })
-
-    it("shows no note for a captured frame, which edX never gets", async () => {
-      video.videothumbnail_set[0].uploaded_by_user = false
-      renderComponent()
-      loadExistingThumbnail(1280, 960)
-      await new Promise(resolve => setTimeout(resolve, 0))
-      assert.notInclude(
-        document.querySelector("section.thumbnail-group").textContent,
-        "black bars"
-      )
-    })
-
-    it("shows no note for a 16:9 existing thumbnail", async () => {
-      renderComponent()
-      loadExistingThumbnail(1280, 720)
-      await new Promise(resolve => setTimeout(resolve, 0))
-      assert.notInclude(
-        document.querySelector("section.thumbnail-group").textContent,
-        "black bars"
-      )
-    })
-
-    it("says a small 16:9 thumbnail is too small, not that it gets bars", async () => {
-      renderComponent()
-      loadExistingThumbnail(426, 240)
-      await waitFor(() => {
-        const text = document.querySelector(
-          "section.thumbnail-group"
-        ).textContent
-        assert.include(text, "426x240")
-        assert.include(text, "smaller than 640x360")
-        assert.notInclude(text, "black bars")
-      })
-    })
-
-    it("keeps the note when the same video's dialog is closed and reopened", async () => {
-      const { rerender } = renderComponent()
-      loadExistingThumbnail(640, 480)
-      const noteShown = () =>
-        document
-          .querySelector("section.thumbnail-group")
-          .textContent.includes("black bars")
-      await waitFor(() => assert.isTrue(noteShown()))
-
-      fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
-      // The Dialog stays mounted while hidden, so the <img> never fires load again on reopen
-      for (const open of [false, true]) {
-        rerender(
-          <EditVideoFormDialog
-            open={open}
-            hideDialog={hideDialogStub}
-            video={video}
-            videoUi={INITIAL_UI_STATE}
-          />
-        )
-      }
-      await new Promise(resolve => setTimeout(resolve, 0))
-
-      assert.isTrue(noteShown())
-    })
-
-    it("doesn't carry the note over to another video", async () => {
-      const { rerender } = renderComponent()
-      loadExistingThumbnail(640, 480)
-      await waitFor(() =>
-        assert.include(
-          document.querySelector("section.thumbnail-group").textContent,
-          "black bars"
-        )
-      )
-      const otherVideo = makeVideo()
-      otherVideo.videothumbnail_set = []
-      rerender(
-        <EditVideoFormDialog
-          open={true}
-          hideDialog={hideDialogStub}
-          video={otherVideo}
-          videoUi={INITIAL_UI_STATE}
-        />
-      )
-      await new Promise(resolve => setTimeout(resolve, 0))
-      assert.notInclude(
-        document.querySelector("section.thumbnail-group").textContent,
-        "black bars"
-      )
     })
 
     it("stops the save and keeps the error when a pending check rejects the image", async () => {
