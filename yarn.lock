@@ -5426,10 +5426,10 @@ flatted@^3.2.9:
   resolved "https://registry.yarnpkg.com/flatted/-/flatted-3.4.4.tgz#aeeca2a506303f0cee61c59e6c9f2a88d2f29fc6"
   integrity sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==
 
-flow-bin@0.342.0:
-  version "0.342.0"
-  resolved "https://registry.yarnpkg.com/flow-bin/-/flow-bin-0.342.0.tgz#de211291165039f8cc83355575b75a931bd09793"
-  integrity sha512-/ha9+RAUGF+G9o5hnBzpKCP5iZXzms0tMVi1Dp4zNvPfWo3dUF6qE8S0Q2zJMugX3f5DPqE4h3BaFSpWYQjhUA==
+flow-bin@0.353.0:
+  version "0.353.0"
+  resolved "https://registry.yarnpkg.com/flow-bin/-/flow-bin-0.353.0.tgz#76ebb7fcfdd8ad9cbd5283b84d379650d726f6a7"
+  integrity sha512-TvXUY+zsM4pn2HC3TpSRhYI8lMVKxS0sVKXbr7QNT+zfTreKFCUsCGUzTyaNcKzKRad4UdoMi98CKGggBbhR1w==
 
 focus-trap@^2.3.0:
   version "2.4.6"
