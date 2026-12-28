@@ -16,6 +16,7 @@ import {
   uploadVideo,
   createSubtitle,
   deleteSubtitle,
+  deleteVideo,
   uploadThumbnail
 } from "../lib/api"
 import type { HttpError } from "../lib/api"
@@ -134,14 +135,37 @@ describe("api", () => {
     })
   })
 
-  it("can delete a video subtitle", async () => {
+  it("resolves when a subtitle delete returns 204 with no body", async () => {
+    fetchStub.callThrough()
     const subtitle = makeVideoSubtitle()
-    fetchStub.returns(Promise.resolve(subtitle))
+    const rawFetchStub = sandbox
+      .stub(global, "fetch")
+      .resolves(new Response(null, { status: 204 }))
 
     await deleteSubtitle(subtitle.id)
-    sinon.assert.calledWith(fetchStub, `/api/v0/subtitles/${subtitle.id}/`, {
-      method: "DELETE"
-    })
+    sinon.assert.calledOnce(rawFetchStub)
+    sinon.assert.calledWith(
+      rawFetchStub,
+      `/api/v0/subtitles/${subtitle.id}/`,
+      sinon.match({ method: "DELETE" })
+    )
+  })
+
+  it("resolves when a video delete returns 204 with no body", async () => {
+    // Stubs fetch itself: fetchJSONWithCSRF is what used to reject this response.
+    fetchStub.callThrough()
+    const video = makeVideo()
+    const rawFetchStub = sandbox
+      .stub(global, "fetch")
+      .resolves(new Response(null, { status: 204 }))
+
+    await deleteVideo(video.key)
+    sinon.assert.calledOnce(rawFetchStub)
+    sinon.assert.calledWith(
+      rawFetchStub,
+      `/api/v0/videos/${video.key}/`,
+      sinon.match({ method: "DELETE" })
+    )
   })
 
   it("can upload a thumbnail for a video", async () => {

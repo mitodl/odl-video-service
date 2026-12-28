@@ -142,10 +142,12 @@ export default class Dialog extends React.Component<DialogProps> {
             >
               {cancelText || "Cancel"}
             </Button>
+            {/* Without validateOnClick, MDC fires MDCDialog:accept for this button,
+                and that listener already calls onAccept. */}
             {noSubmit ? null : (
               <Button
                 type="button"
-                onClick={onAccept}
+                onClick={validateOnClick ? onAccept : undefined}
                 className={`mdc-dialog__footer__button edit-button
                 ${
               !validateOnClick ? "mdc-dialog__footer__button--accept" : ""

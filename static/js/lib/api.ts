@@ -83,7 +83,8 @@ export function updateVideo(videoKey: string, payload: VideoUpdatePayload) {
 }
 
 export function deleteVideo(videoKey: string) {
-  return fetchJSONWithCSRF(`/api/v0/videos/${videoKey}/`, {
+  // A successful delete is a 204 with no body, which fetchJSONWithCSRF rejects.
+  return fetchWithCSRF(`/api/v0/videos/${videoKey}/`, {
     method: "DELETE"
   })
 }
@@ -109,7 +110,8 @@ export function createSubtitle(payload: FormData) {
 }
 
 export function deleteSubtitle(videoSubtitleKey: number) {
-  return fetchJSONWithCSRF(`/api/v0/subtitles/${videoSubtitleKey}/`, {
+  // As in deleteVideo, a successful delete is a 204 with no body.
+  return fetchWithCSRF(`/api/v0/subtitles/${videoSubtitleKey}/`, {
     method: "DELETE"
   })
 }

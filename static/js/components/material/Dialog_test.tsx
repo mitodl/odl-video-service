@@ -1,5 +1,5 @@
 import React from "react"
-import { render } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import sinon from "sinon"
 
 import Dialog from "./Dialog"
@@ -114,5 +114,18 @@ describe("Dialog", () => {
     )
     sinon.assert.notCalled(showSpy)
     sinon.assert.notCalled(destroySpy)
+  })
+
+  // MDC only turns the click into MDCDialog:accept when validateOnClick is off,
+  // so exactly one of the two paths may call onAccept.
+  ;[true, false].forEach(validateOnClick => {
+    it(`calls onAccept once per submit click when validateOnClick is ${String(
+      validateOnClick
+    )}`, () => {
+      const onAccept = sandbox.stub()
+      renderDialog({ open: true, onAccept, validateOnClick })
+      fireEvent.click(screen.getByRole("button", { name: "Save" }))
+      sinon.assert.calledOnce(onAccept)
+    })
   })
 })
