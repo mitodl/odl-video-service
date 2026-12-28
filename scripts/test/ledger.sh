@@ -470,8 +470,16 @@ else
 	TSC_SRC=$(echo "$TSC_OUT" | grep -v "_test\." | grep -c "error TS")
 	TSC_TEST=$(echo "$TSC_OUT" | grep -c "_test\.")
 fi
+# A count alone does not say which file to fix, so list the errors when over.
 check "tsc errors in sources" "$TSC_SRC" le 0
-check "tsc errors in tests" "$TSC_TEST" le 47
+if [[ $TSC_SRC =~ ^[0-9]+$ && $TSC_SRC -gt 0 ]]; then
+	echo "$TSC_OUT" | grep -v "_test\." | sed 's/^/        /'
+fi
+TSC_TEST_CAP=47
+check "tsc errors in tests" "$TSC_TEST" le "$TSC_TEST_CAP"
+if [[ $TSC_TEST =~ ^[0-9]+$ && $TSC_TEST -gt $TSC_TEST_CAP ]]; then
+	echo "$TSC_OUT" | grep "_test\." | sed 's/^/        /'
+fi
 
 echo
 if [[ $FAIL -ne 0 ]]; then

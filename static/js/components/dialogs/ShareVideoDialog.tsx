@@ -27,11 +27,10 @@ type DialogProps = {
 class ShareVideoDialog extends React.Component<DialogProps> {
   onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { dispatch } = this.props
-    // `actions` is declared `Record<string, unknown>` in actions/index.ts, so
-    // each slice comes back as `unknown`. The cast is erased at runtime -- the
+    // redux-actions ships no types, so the creators in actions/videoUi.ts are
+    // `any`. The cast gives this one a signature and is erased at runtime -- the
     // call stays a property access on `actions.videoUi`, which is what
-    // ShareVideoDialog_test.js drives through the real reducer -- and only
-    // tells tsc the shape actions/videoUi.ts already exports.
+    // ShareVideoDialog_test.tsx drives through the real reducer.
     dispatch(
       (
         actions.videoUi as { setShareVideoTimeEnabled: ActionCreator }

@@ -5,7 +5,6 @@ export type VideoSubtitle = {
   created_at: string
   s3_object_key: string
   bucket_name: string
-  cloudfront_url: string
   language: string
   language_name: string
   filename: string

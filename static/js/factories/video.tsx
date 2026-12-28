@@ -58,14 +58,13 @@ export const makeVideoSubtitle = (
   videoKey: string = casual.uuid,
   lang: string = "en"
 ) => ({
-  id:             videoSubtitleId(),
-  filename:       casual.text,
-  created_at:     casual.moment.format(),
-  s3_object_key:  makeSubtitleObjectKey(videoKey, lang),
-  bucket_name:    casual.text,
-  cloudfront_url: casual.text,
-  language:       lang,
-  language_name:  "English"
+  id:            videoSubtitleId(),
+  filename:      casual.text,
+  created_at:    casual.moment.format(),
+  s3_object_key: makeSubtitleObjectKey(videoKey, lang),
+  bucket_name:   casual.text,
+  language:      lang,
+  language_name: "English"
 })
 
 export const makeVideoSource = (

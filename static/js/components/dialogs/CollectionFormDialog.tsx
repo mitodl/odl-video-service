@@ -63,11 +63,11 @@ type CollectionPayload = {
 }
 
 /*
- * `actions` is declared `Record<string, unknown>` in actions/index.ts, so each
- * slice comes back as `unknown`. The casts below are erased at runtime - every
- * dispatch stays a property access on `actions.<slice>`, which is what
- * CollectionFormDialog_test.js stubs - and only tell tsc the shape
- * redux-hammock's deriveActions produces for each endpoint.
+ * actions/index.ts types the REST creators loosely (any arguments, any result),
+ * and the toast ones are `any`. The casts below give the ones used here real
+ * signatures. They are erased at runtime - every dispatch stays a property
+ * access on `actions.<slice>`, which is what CollectionFormDialog_test.tsx
+ * stubs.
  */
 type PotentialCollectionOwnersActions = {
   get: (

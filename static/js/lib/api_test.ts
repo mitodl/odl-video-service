@@ -106,9 +106,7 @@ describe("api", () => {
     }
     fetchStub.returns(Promise.resolve({}))
 
-    // uploadVideo's signature takes Array<File>; the endpoint only ever reads
-    // the names back off the JSON body, so the test passes name-only stand-ins.
-    await uploadVideo(collectionKey, mockFiles as unknown as Array<File>)
+    await uploadVideo(collectionKey, mockFiles)
     sinon.assert.calledWith(fetchStub, `/api/v0/upload_videos/`, {
       method: POST,
       body:   JSON.stringify(payload)

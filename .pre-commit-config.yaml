@@ -42,7 +42,7 @@ repos:
           - --exclude-files
           - compliance/test_data/cybersource/
           - --exclude-files
-          - "_test.js$"
+          - "_test[.](js|tsx?)$"
           - --exclude-files
           - "config/keycloak/*"
   - repo: https://github.com/astral-sh/ruff-pre-commit

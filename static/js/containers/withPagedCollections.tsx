@@ -14,11 +14,11 @@ import type { RootState } from "../types/rootState"
 import type { ActionCreator } from "../types/reduxTypes"
 
 /*
- * `actions` is declared `Record<string, unknown>` in actions/index.ts, so each
- * slice comes back as `unknown`. The cast is erased at runtime -- every
- * dispatch below stays a property access on `actions.collectionsPagination`,
- * which is what withPagedCollections_test.js stubs -- and only tells tsc the
- * shape actions/collectionsPagination.ts already exports.
+ * redux-actions ships no types, so `setCurrentPage` in
+ * actions/collectionsPagination.ts is `any`. The cast gives the creators used
+ * here signatures. It is erased at runtime -- every dispatch below stays a
+ * property access on `actions.collectionsPagination`, which is what
+ * withPagedCollections_test.tsx stubs.
  */
 type CollectionsPaginationActions = {
   setCurrentPage: ActionCreator

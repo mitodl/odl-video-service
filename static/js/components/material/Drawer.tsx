@@ -23,11 +23,10 @@ type MDCTemporaryDrawerInstance = {
 }
 
 /*
- * `actions` is declared `Record<string, unknown>` in actions/index.ts, because
- * redux-hammock derives the REST slices at runtime, so each one comes back as
- * `unknown` and has to be narrowed where it is used. The cast is erased at
- * runtime -- the call stays a property access on `actions.collectionsList`,
- * which is what the tests stub.
+ * actions/index.ts types the REST creators loosely (any arguments, any result),
+ * because redux-hammock derives them at runtime. The cast gives the one used
+ * here a real signature. It is erased at runtime -- the call stays a property
+ * access on `actions.collectionsList`, which is what the tests stub.
  */
 type CollectionsListActions = {
   get: AsyncActionCreator<unknown>

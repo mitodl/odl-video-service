@@ -58,10 +58,10 @@ export class ToastOverlay extends React.Component<ToastOverlayProps> {
   }
 
   removeMessage(opts: { key: string }) {
-    // `actions` is declared `Record<string, unknown>` in actions/index.ts, so
-    // each slice comes back as `unknown`. The cast is erased at runtime -- the
+    // redux-actions ships no types, so the creators in actions/toast.ts are
+    // `any`. The cast gives this one a signature and is erased at runtime -- the
     // call stays a property access on `actions.toast`, which is what the tests
-    // stub -- and only tells tsc the shape actions/toast.ts already exports.
+    // stub.
     this.props.dispatch(
       (actions.toast as { removeMessage: ActionCreator }).removeMessage(opts)
     )

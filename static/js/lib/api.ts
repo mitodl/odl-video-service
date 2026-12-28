@@ -88,7 +88,10 @@ export function deleteVideo(videoKey: string) {
   })
 }
 
-export function uploadVideo(collectionKey: string, files: Array<File>) {
+export function uploadVideo(
+  collectionKey: string,
+  files: Array<Record<string, unknown>>
+) {
   return fetchJSONWithCSRF(`/api/v0/upload_videos/`, {
     method: "POST",
     body:   JSON.stringify({ collection: collectionKey, files: files })

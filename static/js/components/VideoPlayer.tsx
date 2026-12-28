@@ -85,10 +85,10 @@ type ReadyPlayer = {
 }
 
 /*
- * `actions` is declared `Record<string, unknown>` in actions/index.ts, so each
- * slice comes back as `unknown`. The cast is erased at runtime -- the calls
- * stay property accesses on `actions.videoUi`, which is what the tests stub --
- * and only tells tsc the shape actions/videoUi.ts already exports.
+ * redux-actions ships no types, so the creators in actions/videoUi.ts are `any`.
+ * The cast gives the one used here a signature. It is erased at runtime -- the
+ * call stays a property access on `actions.videoUi`, which is what the tests
+ * stub.
  */
 type VideoUiActions = {
   setVideoTime: ActionCreator

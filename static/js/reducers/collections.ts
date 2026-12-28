@@ -51,6 +51,8 @@ export const uploadVideoEndpoint = {
   name:         "uploadVideo",
   verbs:        [POST],
   initialState: { ...INITIAL_STATE },
-  postFunc:     (collectionKey: string, files: Array<File>): Promise<unknown> =>
-    api.uploadVideo(collectionKey, files)
+  postFunc:     (
+    collectionKey: string,
+    files: Array<Record<string, unknown>>
+  ): Promise<unknown> => api.uploadVideo(collectionKey, files)
 }
