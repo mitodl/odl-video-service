@@ -325,6 +325,7 @@ class SimpleVideoSerializer(VideoSerializer):
             "videosubtitle_set",
             "is_public",
             "is_private",
+            "is_logged_in_only",
             "view_lists",
             "collection_view_lists",
             "videothumbnail_set",
