@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [2026.12.28.1] - 2026-12-28
+
+### Changes
+
+- **Migrate the frontend from Flow to TypeScript** (#1618) by ahtisham300@gmail.com
+- **Update dependency minimizer-webpack-plugin to v5.16.2** (#1708) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency mocha to v11.8.0** (#1709) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency mini-css-extract-plugin to v2.10.2** (#1707) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency jquery to v3.8.0** (#1706) by 29139614+renovate[bot]@users.noreply.github.com
+- **Update dependency django to v5.2.20 [SECURITY]** (#1702) by 29139614+renovate[bot]@users.noreply.github.com
+
 ## [2026.12.17.1] - 2026-12-17
 
 ### Changes
