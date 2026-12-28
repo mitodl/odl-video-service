@@ -72,8 +72,12 @@ export class DeleteSubtitlesDialog extends React.Component<Props> {
   }
 
   onConfirmDeletion = async () => {
-    await this.deleteSubtitlesFile()
-    this.addToastMessage()
+    try {
+      await this.deleteSubtitlesFile()
+      this.addToastMessage()
+    } catch (e) {
+      this.addErrorToastMessage()
+    }
     this.updateVideo()
   }
 
@@ -93,6 +97,18 @@ export class DeleteSubtitlesDialog extends React.Component<Props> {
           key:     "subtitles-deleted",
           content: "Subtitles file deleted",
           icon:    "check"
+        }
+      })
+    )
+  }
+
+  addErrorToastMessage = () => {
+    this.props.dispatch(
+      (actions.toast as ToastActions).addMessage({
+        message: {
+          key:     "subtitles-delete-error",
+          content: "Subtitles file could not be deleted. Please try again.",
+          icon:    "error"
         }
       })
     )

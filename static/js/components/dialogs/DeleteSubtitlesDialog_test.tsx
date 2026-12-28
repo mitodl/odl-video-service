@@ -142,6 +142,29 @@ describe("DeleteSubtitlesDialogTests", () => {
       })
     })
 
+    it("shows an error and refreshes the video when the delete fails", async () => {
+      const store = configureTestStore(rootReducer)
+      sandbox.stub(api, "deleteSubtitle").returns(Promise.reject(["", 500]))
+      const getVideoStub = sandbox
+        .stub(api, "getVideo")
+        .returns(Promise.resolve(makeVideo(video.key)))
+      renderWithProviders(
+        <DeleteSubtitlesDialog {...defaultProps()} dispatch={store.dispatch} />,
+        { store }
+      )
+
+      fireEvent.click(screen.getByRole("button", { name: "Yes, Delete" }))
+
+      await waitFor(() => sinon.assert.calledWith(getVideoStub, video.key))
+      assert.deepEqual(store.getState().toast.messages, [
+        {
+          key:     "subtitles-delete-error",
+          content: "Subtitles file could not be deleted. Please try again.",
+          icon:    "error"
+        }
+      ])
+    })
+
     describe("onConfirmDeletion", () => {
       let store,
         listenForActions,
