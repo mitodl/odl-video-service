@@ -373,6 +373,7 @@ def test_simplevideo_serializer():
         "videosubtitle_set": [],
         "is_public": video.is_public,
         "is_private": video.is_private,
+        "is_logged_in_only": video.is_logged_in_only,
         "view_lists": [],
         "collection_view_lists": [],
         "videothumbnail_set": serializers.VideoThumbnailSerializer(

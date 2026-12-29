@@ -625,6 +625,25 @@ def test_collection_viewset_detail(mocker, logged_in_apiclient):
     assert result.status_code == status.HTTP_204_NO_CONTENT
 
 
+@pytest.mark.parametrize("is_logged_in_only", [True, False])
+def test_collection_viewset_detail_video_logged_in_only(
+    mocker, logged_in_apiclient, is_logged_in_only
+):
+    """
+    The collection page fills the edit video form from these videos and saves every
+    access setting back, so a setting missing here is cleared by any edit.
+    """
+    mocker.patch("ui.utils.get_keycloak_client")
+    client, user = logged_in_apiclient
+    video = VideoFactory(collection__owner=user, is_logged_in_only=is_logged_in_only)
+    url = reverse(
+        "models-api:collection-detail", kwargs={"key": video.collection.hexkey}
+    )
+    result = client.get(url)
+    assert result.status_code == status.HTTP_200_OK
+    assert result.data["videos"][0]["is_logged_in_only"] is is_logged_in_only
+
+
 @pytest.mark.parametrize("logged_in", [True, False])
 @pytest.mark.parametrize("collection_key", ["fake", "fa478a0f71204913bed17bcf4065a2ee"])
 def test_collection_viewset_detail_404(logged_in_apiclient, collection_key, logged_in):
