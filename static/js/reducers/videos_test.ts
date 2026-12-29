@@ -72,4 +72,19 @@ describe("videos endpoint", () => {
     )
     sinon.assert.calledWith(updateVideoStub, video.key, payload)
   })
+
+  it("should keep its data when a video is deleted", async () => {
+    const video = makeVideo()
+    getVideoStub.returns(Promise.resolve(video))
+    sandbox.stub(api, "deleteVideo").returns(Promise.resolve(""))
+    await dispatchThen(actions.videos.get(video.key), [
+      actions.videos.get.requestType,
+      actions.videos.get.successType
+    ])
+    await dispatchThen(actions.videos.delete(video.key), [
+      actions.videos.delete.requestType,
+      actions.videos.delete.successType
+    ])
+    assert.deepEqual(store.getState().videos.data.get(video.key), video)
+  })
 })

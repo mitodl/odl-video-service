@@ -21,5 +21,7 @@ export const videosEndpoint = {
     update.set(payload.key, payload)
     return update
   },
-  deleteFunc: (videoKey: string): Promise<Video> => api.deleteVideo(videoKey)
+  deleteFunc:           (videoKey: string): Promise<string> => api.deleteVideo(videoKey),
+  // The response is empty, so keep the Map rather than replacing it.
+  deleteSuccessHandler: (payload: string, data: Map<string, Video>) => data
 }

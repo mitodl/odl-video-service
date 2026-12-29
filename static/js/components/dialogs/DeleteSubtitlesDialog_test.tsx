@@ -92,11 +92,9 @@ describe("DeleteSubtitlesDialogTests", () => {
         // id, button labels, the subtitles filename text, and open-state
         // (via absence of the "closed" inline style). The
         // `hideDialog`/`onAccept` *identity*-wiring sub-assertions from the
-        // old test are intentionally dropped -- see the commit message for
-        // why (MDC onAccept double-dispatch makes clicking the submit
-        // button unsafe, and there is no real-DOM way to observe "this
-        // exact function reference was passed as a prop" without React
-        // internals).
+        // old test are intentionally dropped:
+        // there is no real-DOM way to observe "this exact function reference
+        // was passed as a prop" without React internals.
         assert.isNotNull(
           screen.getByRole("heading", { name: "Delete Subtitles" })
         )
@@ -133,20 +131,38 @@ describe("DeleteSubtitlesDialogTests", () => {
           { store }
         )
 
-        // Dialog.js's MDCDialog:accept listener AND the submit Button's React
-        // onClick both fire onAccept when validateOnClick is absent, so a
-        // real click double-dispatches onConfirmDeletion. That is a known,
-        // deferred issue (see the commit message / hq#12639 dossier) -- this
-        // test asserts `calledWith`, never `calledOnce`, so the double-fire
-        // doesn't make it flaky or wrong. This test exists to prove the
-        // button is actually WIRED to onConfirmDeletion, which the
-        // render-only test above cannot show.
         fireEvent.click(screen.getByRole("button", { name: "Yes, Delete" }))
 
         await waitFor(() =>
-          sinon.assert.calledWith(deleteSubtitleStub, subtitlesFile.id)
+          sinon.assert.calledOnceWithExactly(
+            deleteSubtitleStub,
+            subtitlesFile.id
+          )
         )
       })
+    })
+
+    it("shows an error and refreshes the video when the delete fails", async () => {
+      const store = configureTestStore(rootReducer)
+      sandbox.stub(api, "deleteSubtitle").returns(Promise.reject(["", 500]))
+      const getVideoStub = sandbox
+        .stub(api, "getVideo")
+        .returns(Promise.resolve(makeVideo(video.key)))
+      renderWithProviders(
+        <DeleteSubtitlesDialog {...defaultProps()} dispatch={store.dispatch} />,
+        { store }
+      )
+
+      fireEvent.click(screen.getByRole("button", { name: "Yes, Delete" }))
+
+      await waitFor(() => sinon.assert.calledWith(getVideoStub, video.key))
+      assert.deepEqual(store.getState().toast.messages, [
+        {
+          key:     "subtitles-delete-error",
+          content: "Subtitles file could not be deleted. Please try again.",
+          icon:    "error"
+        }
+      ])
     })
 
     describe("onConfirmDeletion", () => {
@@ -177,9 +193,6 @@ describe("DeleteSubtitlesDialogTests", () => {
           { store }
         )
 
-        // Calling onConfirmDeletion directly b/c MDC dialog double-fires
-        // onAccept through both the Dialog's MDCDialog:accept listener and
-        // the Button's onClick (see commit message / dossier).
         await listenForActions(
           [
             actions.videoSubtitles.delete.requestType,

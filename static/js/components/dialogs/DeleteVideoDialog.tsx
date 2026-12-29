@@ -27,7 +27,20 @@ export class DeleteVideoDialog extends React.Component<DialogProps> {
     const { dispatch, video, shouldUpdateCollection } = this.props
     const window_ = this.props.window || window
 
-    await dispatch(actions.videos.delete(video.key))
+    try {
+      await dispatch(actions.videos.delete(video.key))
+    } catch (e) {
+      dispatch(
+        actions.toast.addMessage({
+          message: {
+            key:     "video-delete-error",
+            content: `Video "${video.title}" could not be deleted. Please try again.`,
+            icon:    "error"
+          }
+        })
+      )
+      return
+    }
     dispatch(
       actions.toast.addMessage({
         message: {

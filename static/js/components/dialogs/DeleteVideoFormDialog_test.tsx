@@ -72,8 +72,6 @@ describe("DeleteVideoDialog", () => {
     await listenForActions(
       [actions.videos.delete.requestType, actions.videos.delete.successType],
       () => {
-        // Calling confirmDeletion directly b/c MDC dialog double-fires onAccept
-        // through both the Dialog's MDCDialog:accept listener and the Button's onClick
         dialogInstance.confirmDeletion()
       }
     )
@@ -116,8 +114,6 @@ describe("DeleteVideoDialog", () => {
     await listenForActions(
       [actions.videos.delete.requestType, actions.videos.delete.successType],
       () => {
-        // Calling confirmDeletion directly b/c MDC dialog double-fires onAccept
-        // through both the Dialog's MDCDialog:accept listener and the Button's onClick
         dialogInstance.confirmDeletion().then(() => {
           const collectionUrl = `${makeCollectionUrl(video.collection_key)}`
           assert.isAtLeast(collectionUrl.length, 1)
