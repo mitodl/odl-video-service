@@ -748,20 +748,40 @@ def convert_image_to_jpeg(file_data, max_width=None, max_height=None):
         raise ValueError(f"Could not decode image: {exc}") from exc
 
 
+def get_thumbnail_max_size(video):
+    """
+    Return the largest size a video's uploaded thumbnail is stored at: the
+    ``settings.THUMBNAIL_UPLOAD_MAX_*`` limits, turned on their side for Shorts, which are portrait.
+
+    Args:
+        video (Video): The video the thumbnail belongs to.
+
+    Returns:
+        tuple[int, int]: ``(max_width, max_height)``.
+    """
+    max_width = settings.THUMBNAIL_UPLOAD_MAX_WIDTH
+    max_height = settings.THUMBNAIL_UPLOAD_MAX_HEIGHT
+    if video.collection.for_shorts:
+        return max_height, max_width
+    return max_width, max_height
+
+
 def replace_thumbnail_in_s3(thumbnail, file_data):
     """
     Replaces the image content of an existing VideoThumbnail by overwriting its S3
     object in-place so that the S3 key (and therefore the CloudFront URL) never changes.
-    The image is downscaled to at most ``settings.THUMBNAIL_UPLOAD_MAX_WIDTH`` ×
-    ``settings.THUMBNAIL_UPLOAD_MAX_HEIGHT`` pixels before upload; the resulting
-    dimensions are persisted on the record.
+    The image is downscaled to at most ``get_thumbnail_max_size`` before upload; the
+    resulting dimensions are persisted on the record.
 
     Args:
         thumbnail (VideoThumbnail): The existing thumbnail record whose S3 object
             should be overwritten.
         file_data (InMemoryUploadedFile): The new image file to upload.
     """
-    jpeg_data, width, height = convert_image_to_jpeg(file_data)
+    max_width, max_height = get_thumbnail_max_size(thumbnail.video)
+    jpeg_data, width, height = convert_image_to_jpeg(
+        file_data, max_width=max_width, max_height=max_height
+    )
     s3 = boto3.resource("s3")
     bucket = s3.Bucket(thumbnail.bucket_name)
     config = TransferConfig(**settings.AWS_S3_UPLOAD_TRANSFER_CONFIG)
@@ -792,8 +812,7 @@ def create_thumbnail_in_s3(video, file_data):
     """
     Uploads a new thumbnail image to S3 and creates a VideoThumbnail record for it.
     Used when a video has no existing thumbnail. The image is downscaled to at most
-    ``settings.THUMBNAIL_UPLOAD_MAX_WIDTH`` × ``settings.THUMBNAIL_UPLOAD_MAX_HEIGHT``
-    pixels before upload.
+    ``get_thumbnail_max_size`` before upload.
 
     Args:
         video (Video): The video to create the thumbnail for.
@@ -802,7 +821,10 @@ def create_thumbnail_in_s3(video, file_data):
     Returns:
         VideoThumbnail: The newly created VideoThumbnail instance.
     """
-    jpeg_data, width, height = convert_image_to_jpeg(file_data)
+    max_width, max_height = get_thumbnail_max_size(video)
+    jpeg_data, width, height = convert_image_to_jpeg(
+        file_data, max_width=max_width, max_height=max_height
+    )
     bucket_name = settings.VIDEO_S3_THUMBNAIL_BUCKET
     s3_key = f"thumbnails/{video.hexkey}/video_thumbnail.0000000.jpg"
     s3 = boto3.resource("s3")

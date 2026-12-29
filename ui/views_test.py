@@ -8,6 +8,7 @@ import re
 from types import SimpleNamespace
 from uuid import uuid4
 
+import boto3
 import factory
 import pytest
 from django.contrib.auth.models import AnonymousUser, Group
@@ -16,6 +17,7 @@ from django.db.models import signals
 from django.http import HttpResponseRedirect
 from django.shortcuts import resolve_url
 from django.test import Client, RequestFactory, override_settings
+from moto import mock_aws
 from PIL import Image
 from rest_framework import status
 from rest_framework.reverse import reverse
@@ -2137,6 +2139,47 @@ def test_upload_thumbnail_accepts_portrait_for_shorts(
     stored.seek(0)
     with Image.open(stored) as image:
         assert image.size == stored_size
+
+
+@pytest.mark.parametrize("has_thumbnail", [True, False])
+@pytest.mark.parametrize(
+    "for_shorts,size,stored_size",
+    [(True, (1080, 1920), (720, 1280)), (False, (1920, 1080), (1280, 720))],
+)
+@mock_aws
+def test_upload_thumbnail_size_stored_in_s3(
+    mocker, settings, logged_in_apiclient, for_shorts, size, stored_size, has_thumbnail
+):
+    """
+    The image that reaches S3 is capped once, at the limit for the video's collection, whether
+    it replaces a thumbnail or is the video's first one.
+    """
+    mocker.patch("ui.utils.get_keycloak_client")
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=settings.VIDEO_S3_THUMBNAIL_BUCKET)
+
+    client, user = logged_in_apiclient
+    video = VideoFactory(
+        collection=CollectionFactory(owner=user, for_shorts=for_shorts)
+    )
+    if has_thumbnail:
+        VideoThumbnailFactory(
+            video=video, bucket_name=settings.VIDEO_S3_THUMBNAIL_BUCKET
+        )
+
+    url = reverse("models-api:video-upload-thumbnail", kwargs={"key": video.hexkey})
+    response = client.patch(
+        url, {"thumbnail": _make_image_file(size=size)}, format="multipart"
+    )
+
+    assert response.status_code == (
+        status.HTTP_200_OK if has_thumbnail else status.HTTP_201_CREATED
+    )
+    thumbnail = video.videothumbnail_set.get()
+    stored = s3.get_object(Bucket=thumbnail.bucket_name, Key=thumbnail.s3_object_key)
+    with Image.open(io.BytesIO(stored["Body"].read())) as image:
+        assert image.size == stored_size
+    assert (thumbnail.max_width, thumbnail.max_height) == stored_size
 
 
 def test_upload_thumbnail_caps_landscape_at_1280x720(mocker, logged_in_apiclient):

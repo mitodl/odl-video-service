@@ -1,5 +1,6 @@
 """Tests for UI admin customizations"""
 
+from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -7,7 +8,9 @@ from django.contrib import messages
 from django.contrib.admin.sites import AdminSite
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.test import RequestFactory
+from django.urls import reverse
 
+from odl_video.models import now_in_utc
 from ui.admin import (
     CollectionAdmin,
     CollectionAdminForm,
@@ -16,8 +19,13 @@ from ui.admin import (
 )
 from ui.constants import DescriptionFormat, VideoStatus
 from ui.encodings import EncodingNames
-from ui.factories import CollectionFactory, VideoFactory, VideoFileFactory
-from ui.models import Collection, Video
+from ui.factories import (
+    CollectionFactory,
+    EdxEndpointFactory,
+    VideoFactory,
+    VideoFileFactory,
+)
+from ui.models import Collection, EdxEndpoint, Video
 
 pytestmark = pytest.mark.django_db
 
@@ -502,3 +510,42 @@ def test_admin_form_treats_a_new_row_as_authored_markup():
 
     assert "description" not in form.errors
     assert form.cleaned_data["description"] == CLEAN_DESCRIPTION
+
+
+def test_edx_endpoint_admin_save_does_not_revive_an_expired_token(admin_client, mocker):
+    """
+    A token's age is measured from updated_at, which any save resets. Saving an endpoint in
+    admin must not make its expired token look fresh; the next push has to fetch a new one.
+    """
+    endpoint = EdxEndpointFactory.create(
+        name="edx", access_token="expired", expires_in=3600
+    )
+    EdxEndpoint.objects.filter(pk=endpoint.pk).update(
+        updated_at=now_in_utc() - timedelta(hours=2)
+    )
+    mock_refresh = mocker.patch(
+        "ui.models.send_refresh_request",
+        return_value={"access_token": "new", "expires_in": 3600},
+        autospec=True,
+    )
+
+    response = admin_client.post(
+        reverse("admin:ui_edxendpoint_change", args=[endpoint.pk]),
+        {
+            "name": endpoint.name,
+            "base_url": endpoint.base_url,
+            "studio_base_url": "https://studio.example.com",
+            "access_token": endpoint.access_token,
+            "expires_in": endpoint.expires_in,
+            "edx_video_api_path": endpoint.edx_video_api_path,
+            "client_id": endpoint.client_id,
+            "secret_key": endpoint.secret_key,
+        },
+    )
+    assert response.status_code == 302
+    endpoint.refresh_from_db()
+    assert endpoint.studio_base_url == "https://studio.example.com"
+
+    endpoint.refresh_access_token()
+    mock_refresh.assert_called_once()
+    assert endpoint.access_token == "new"

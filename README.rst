@@ -279,6 +279,9 @@ Create one ``EdxEndpoint`` per edX instance in the Django admin at
   ``https://studio.example.edu``. Video thumbnails are pushed to
   ``<studio_base_url>/api/contentstore/v0/videos/images/<course_id>/<video>``
   only when this is set; if it is blank they are skipped without a log message.
+  Studio must also have the ``videos.video_image_upload_enabled`` waffle switch
+  on (in its Django admin). Without it Studio answers 404, OVS logs "Can not add
+  video thumbnail to edX", and no thumbnail is sent.
   Only thumbnails uploaded in OVS are sent. A frame captured by transcoding
   never is, so it can't replace an image set in Studio. Thumbnails uploaded
   before OVS recorded this aren't sent until they are uploaded again.

@@ -595,13 +595,7 @@ class VideoViewSet(mixins.ListModelMixin, ModelDetailViewset):
                 {"error": f"The uploaded image is too large (max {size_str})."},
                 status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             )
-        # Shorts are portrait, so their cap is 720x1280 instead of 1280x720
-        max_width, max_height = (
-            settings.THUMBNAIL_UPLOAD_MAX_WIDTH,
-            settings.THUMBNAIL_UPLOAD_MAX_HEIGHT,
-        )
-        if video.collection.for_shorts:
-            max_width, max_height = max_height, max_width
+        max_width, max_height = cloudapi.get_thumbnail_max_size(video)
         try:
             # Errors name the size the user uploaded, as the upload dialog does
             uploaded_size = cloudapi.get_displayed_image_size(thumbnail_file)
