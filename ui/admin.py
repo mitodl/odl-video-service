@@ -239,6 +239,14 @@ class EdxEndpointAdmin(admin.ModelAdmin):
     list_display = ("id", "name", "base_url")
     exclude = ("is_global_default",)
 
+    def save_model(self, request, obj, form, change):
+        """
+        Make the next push fetch a new token. The token's age is measured from updated_at, which
+        this save resets, so an expired token would otherwise look valid again.
+        """
+        obj.expires_in = 0
+        super().save_model(request, obj, form, change)
+
 
 class CollectionEdxEndpointInlineAdmin(admin.StackedInline):
     """CollectionEdxEndpoint inline admin"""

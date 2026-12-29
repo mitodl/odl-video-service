@@ -275,6 +275,19 @@ Create one ``EdxEndpoint`` per edX instance in the Django admin at
 - **Client ID / Secret key** — from the OAuth2 application created above.
 - **edx_video_api_path** — leave at the default ``/api/val/v0/videos/``
   unless the instance uses a custom path.
+- **Studio base URL** — root URL of the instance's Studio (CMS), e.g.
+  ``https://studio.example.edu``. Video thumbnails are pushed to
+  ``<studio_base_url>/api/contentstore/v0/videos/images/<course_id>/<video>``
+  only when this is set; if it is blank they are skipped without a log message.
+  Studio must also have the ``videos.video_image_upload_enabled`` waffle switch
+  on (in its Django admin). Without it Studio answers 404, OVS logs "Can not add
+  video thumbnail to edX", and no thumbnail is sent.
+  Only thumbnails uploaded in OVS are sent. A frame captured by transcoding
+  never is, so it can't replace an image set in Studio. Thumbnails uploaded
+  before OVS recorded this aren't sent until they are uploaded again.
+  After setting it on an existing endpoint, press **Sync Videos with edX** on
+  each linked collection to send the uploaded thumbnails of videos already in
+  edX. Videos whose thumbnail was already sent are skipped.
 
 Linking a collection to edX
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~

@@ -13,6 +13,11 @@ import { actions } from "../../actions"
 import { getVideoWithKey } from "../../lib/collection"
 import { uploadThumbnail } from "../../lib/api"
 import {
+  getImageDimensions,
+  getThumbnailDimensionError,
+  getThumbnailRequirements
+} from "../../lib/thumbnail"
+import {
   PERM_CHOICE_NONE,
   PERM_CHOICE_LISTS,
   PERM_CHOICE_PUBLIC,
@@ -82,7 +87,7 @@ function sanitizeImgSrc(url: string | null): string {
   if (!url) return ""
   try {
     const parsed = new URL(url)
-    if (parsed.protocol === "blob:" || parsed.protocol === "https:") {
+    if (["blob:", "http:", "https:"].includes(parsed.protocol)) {
       return parsed.href
     }
   } catch (_) {
@@ -120,6 +125,13 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
    * decide whether the bug appears.
    */
   closing = false
+
+  // The thumbnail picked most recently; checks for any earlier pick are ignored
+  pendingThumbnail: File | null = null
+
+  // The dimension check for pendingThumbnail. Save awaits it and uses the file it resolves to
+  // (null if rejected), because the setState it triggers may not have landed yet.
+  thumbnailCheck: Promise<File | null> | null = null
 
   // Set on unmount so an upgrade that resolves afterwards does not setState on
   // a dead component. withDialogs keeps this mounted while closed, so this is
@@ -340,6 +352,8 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
   handleThumbnailChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files[0]
     if (!file) return
+    this.pendingThumbnail = file
+    this.thumbnailCheck = null
     if (
       file.type !== "image/jpeg" &&
       file.type !== "image/jpg" &&
@@ -373,15 +387,38 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
       event.target.value = ""
       return
     }
-    const { thumbnailPreviewUrl } = this.state
-    if (thumbnailPreviewUrl) {
-      URL.revokeObjectURL(thumbnailPreviewUrl)
-    }
-    this.setState({
-      thumbnailFile:       file,
-      thumbnailPreviewUrl: URL.createObjectURL(file),
-      thumbnailError:      null
-    })
+    const input = event.target
+    // Shorts are portrait, so edX's 16:9 rule doesn't apply to them
+    const forShorts = this.isForShorts()
+    this.thumbnailCheck = getImageDimensions(file)
+      .then(({ width, height }) =>
+        forShorts ? null : getThumbnailDimensionError(width, height)
+      )
+      .catch(err => err.message)
+      .then(error => {
+        if (file !== this.pendingThumbnail || this.closing) return null
+        const { thumbnailPreviewUrl } = this.state
+        if (thumbnailPreviewUrl) {
+          URL.revokeObjectURL(thumbnailPreviewUrl)
+        }
+        if (error) {
+          this.setState({
+            thumbnailError:      error,
+            thumbnailFile:       null,
+            thumbnailPreviewUrl: null
+          })
+          input.value = ""
+          // A Save waiting on this check stops; a later Save saves the other fields
+          this.thumbnailCheck = null
+          return null
+        }
+        this.setState({
+          thumbnailFile:       file,
+          thumbnailPreviewUrl: URL.createObjectURL(file),
+          thumbnailError:      null
+        })
+        return file
+      })
   }
 
   onClose = () => {
@@ -396,6 +433,8 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
       thumbnailError:      null
     })
     this.closing = true
+    this.pendingThumbnail = null
+    this.thumbnailCheck = null
     dispatch(actions.videoUi.clearVideoForm())
     hideDialog()
   }
@@ -415,6 +454,14 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
 
   submitForm = async () => {
     if (this.state.upgradingDescription) {
+      return
+    }
+    const pendingCheck = this.thumbnailCheck
+    const thumbnailFile = pendingCheck ?
+      await pendingCheck :
+      this.state.thumbnailFile
+    if (pendingCheck && !thumbnailFile) {
+      // The image picked just before Save was rejected; keep the dialog open with its error
       return
     }
     const {
@@ -462,8 +509,9 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     }
 
     try {
-      const { thumbnailFile } = this.state
       if (thumbnailFile) {
+        // Picked files are uploaded at most once; a failed upload needs a new pick
+        this.thumbnailCheck = null
         const formData = new FormData()
         formData.append("thumbnail", thumbnailFile)
         try {
@@ -504,6 +552,11 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     dispatch(actions.toast.addMessage(...args))
   }
 
+  isForShorts = (): boolean => {
+    const { video } = this.props
+    return !!(video && video.collection_for_shorts)
+  }
+
   renderThumbnail() {
     const { video } = this.props
     const { thumbnailPreviewUrl, thumbnailError } = this.state
@@ -515,6 +568,8 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
     const previewUrl =
       thumbnailPreviewUrl ||
       (existingThumbnail ? existingThumbnail.cloudfront_url : null)
+
+    const forShorts = this.isForShorts()
 
     const buttonLabel = existingThumbnail ?
       "Replace thumbnail" :
@@ -551,10 +606,14 @@ class EditVideoFormDialog extends React.Component<DialogProps, DialogState> {
             </p>
           ) : (
             <p
-              style={{ color: "#666", margin: "4px 0 0 0", fontSize: "0.8em" }}
+              style={{
+                color:    "#666",
+                margin:   "4px 0 0 0",
+                fontSize: "0.8em"
+              }}
             >
-              JPEG or PNG, max{" "}
-              {SETTINGS.thumbnail_upload_max_size / (1024 * 1024)} MB
+              JPEG or PNG, {forShorts ? "" : `${getThumbnailRequirements()}, `}
+              max {SETTINGS.thumbnail_upload_max_size / (1024 * 1024)} MB
             </p>
           )}
         </div>
